@@ -1026,7 +1026,6 @@ button:focus-visible, a:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .desktop-wallpaper { inset-bottom: 48px; }
   .desktop-topline { top: 12px; right: 14px; left: 14px; font-size: 8px; }
   .desktop-shortcut { top: 42px; left: 12px; }
   .app-window,
