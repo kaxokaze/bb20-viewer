@@ -1,0 +1,12 @@
+{
+  "name": "bb20-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A verified redirect page for the latest Bigg Boss Season 20 episode.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
