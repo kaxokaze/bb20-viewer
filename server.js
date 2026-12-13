@@ -309,7 +309,7 @@ export function createStatusService({
   return { getStatus, verifyCurrentEpisode };
 }
 
-const DIST_ROOT = fileURLToPath(new URL("./dist/", import.meta.url));
+const DIST_ROOT = resolve(fileURLToPath(new URL("./dist/", import.meta.url)));
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
