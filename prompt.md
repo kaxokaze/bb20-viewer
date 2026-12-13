@@ -1,96 +1,107 @@
-# BB20 Viewer — Premium Web Design Brief
+# BB20 Viewer — Windows XP Inspired Premium UI Brief
 
 ## 1. Field-first declaration
-- Field: entertainment and TV episode discovery.
-- Product: a single-purpose Bigg Boss Season 20 episode selector and verified redirect.
-- Audience: viewers who want the newest scheduled episode without being sent to an older one.
-- The user task is small. The design must stay quiet and make the episode state and one action obvious.
+- Field: television and entertainment episode discovery.
+- Product: one focused Bigg Boss Season 20 episode selector and verified redirect.
+- Audience: viewers who want the scheduled episode without an incorrect episode link.
+- The interface should feel playful and nostalgic, but its main task must remain obvious.
 
-## 2. Scene / subject match
-- The literal visual subject is a broadcast monitor / episode playout slate.
-- Spline search passes: direct `my.spline.design` topic search; Spline community camera and television tags; production-site iframe / viewer harvesting.
-- The community search did not provide a verified, clearly relevant public embed URL for a Bigg Boss set or broadcast monitor. Do not guess a Spline slug.
-- Use an original CSS perspective monitor. It literally represents the episode display. No unrelated 3D scene, stock image, or Three.js primitive model is used.
-- Site ground: black `#000000`; monitor surface: white `#FFFFFF`; accent: burgundy `#6D001A`. The custom CSS object uses those same colors.
+## 2. Visual subject and scene match
+- Literal subject: a compact desktop operating environment with one application window for an episode center.
+- No unrelated Spline scene is needed. A literal Windows XP-like desktop is the subject itself.
+- Create the wallpaper with CSS layers: blue sky, soft clouds, and green rolling hills. Do not copy the original Windows XP Bliss image.
+- Build the application window, Start menu, title bar and taskbar with CSS. The controls are functional React elements.
 
 ## 3. Previous scenes used
-- No Spline scene URLs have been used in this session.
-- No external Spline scene is embedded in this site.
+- No Spline scenes have been used in this session.
+- No external 3D scene is embedded in the site.
 
 ## 4. Structural DNA
-- Chosen concept: **Product UI Slate**.
-- The page is the product interface itself, styled as a broadcast episode-selection slate.
-- The main visual is a single, dimensional monitor containing the episode number, date, availability check and action. It is not a marketing landing-page section grid.
+- Chosen concept: **Product UI Slate**, expressed as a compact desktop shell.
+- One main application window sits above a desktop wallpaper and taskbar.
+- Do not turn the page into a large fake desktop with many irrelevant icons or apps.
+- The app window is the focus. The Start menu and taskbar are supporting navigation.
 
 ## 5. Design reference pull
-- **Netflix Tudum** — use a clear story-first hierarchy and direct discovery language. Its public page groups shows, movies, trending stories and spotlights. Typography and brand colors are custom and are not copied. URL: https://www.netflix.com/tudum
-- **MUBI** — use the separation between the primary watch experience and the editorial Notebook. The homepage leads with “Now Showing” and keeps its editorial magazine as a separate destination. MUBI's measured type family is reported as Riforma. URL: https://mubi.com/
-- **The Criterion Collection** — borrow its catalog vocabulary: Current, All Films, New Releases, Coming Soon, essays and daily editorial. Its exact font is not asserted here because it was not confirmed in the captured page. URL: https://www.criterion.com/
-- **Letterboxd** — borrow legible watch-related metadata and a clear hierarchy between title, activity and date. Independent live-page analysis reports GraphikWeb and TiemposTextWeb; the green brand palette is not adopted. URL: https://letterboxd.com/
-- **A24** — borrow large, confident title typography and a restrained content surface. Independent live-page analysis reports neueMontreal and neueMontrealMono, with white and charcoal as main colors. URL: https://a24films.com/
-- The result combines those patterns without copying brand marks, proprietary font files, artwork or page layouts.
+- **Holger Kleine — Windows XP Simulation**: use the clear desktop / taskbar / Start menu metaphor, but keep only one useful app. https://www.holgerkleine.com/fun/xp/index.html
+- **XP.css**: use the classic title-bar, button, window and status-bar visual language. Do not copy its component styling without adapting it to a modern responsive layout. https://botoxparty.github.io/ XP.css
+- **MitchIvin XP**: use an app-window experience with recognizable XP-era system details and a small number of meaningful launch actions. https://mitchivin.com/
+- **Astro Windows XP theme**: use desktop icons, a Start menu and a taskbar as a cohesive shell, not as decorative isolated parts. https://astro.build/themes/details/windows-xp/
+- **Microsoft Windows 11 design principles**: retain clear hierarchy, calm layout, useful layering, legible type and motion that responds to the user. https://learn.microsoft.com/en-us/windows/apps/design/design-principles
+- The result blends XP Luna visual cues with current responsive and accessible interaction patterns. It does not copy any reference site's full layout.
 
 ## 6. Palette
-- Ground: `#000000` — black.
-- Main panel: `#FFFFFF` — white.
-- Primary accent: `#6D001A` — burgundy.
-- Raised black: `#101010` — monitor housing.
-- Secondary text: `#A7A29E` — readable muted text on black.
-- Divider: `#DFDDDA` — subtle line on light surfaces.
+- Desktop sky: `#4FA8E8`.
+- Desktop cloud: `#F5FBFF`.
+- Hill green: `#328B38`.
+- XP title blue: `#1769D2`.
+- Deep title edge: `#064CB6`.
+- Start green: `#39A82A`.
+- XP silver: `#ECE9D8`.
+- Clean app surface: `#F7F8FB`.
+- Body text: `#182638`.
 
 ## 7. Font system
-- Display: Instrument Serif.
-- Body and controls: Instrument Sans.
-- Metadata and episode labels: IBM Plex Mono.
-- Do not use Inter, Poppins, Montserrat, Raleway, Space Grotesk or Outfit as primary fonts.
-- Load only the font families and weights used by the page. Provide local system fallbacks.
+- Primary UI: Tahoma, Segoe UI, Arial fallback.
+- Use small labels only when they add useful metadata.
+- Keep normal copy at a readable 11–14px scale for the desktop-style app. Increase touch targets on mobile.
+- Do not use Instrument Serif or monospaced display type in this direction.
 
 ## 8. Navigation pattern
-- Use a compact status-bar masthead with a wordmark, a small live pip, and region/year metadata.
-- Do not use a conventional marketing navigation menu.
-- Keep the episode guide as a small source link in the footer.
+- Bottom-fixed XP taskbar.
+- Green Start control opens a functional menu.
+- One desktop shortcut opens or restores BB20 Viewer.
+- The taskbar app button restores the app window after minimize or close.
+- Window controls perform minimize, maximize / restore and close actions.
 
 ## 9. Brand voice
-- Be direct, calm and factual.
-- Say what is scheduled and what has been verified.
-- Do not promise that an episode is available before PlayDrive confirms the exact episode.
-- Avoid hype, filler, slang and fake live claims.
+- Friendly, direct and clear.
+- Use familiar desktop language, but do not use fake system errors or fake connection states.
+- Do not claim that an episode is available until the exact destination has been checked.
+- Do not use long marketing copy.
 
 ## 10. Structure
-1. **Status masthead** — BB20 wordmark, daily index label, India / IST and year. Height about 76px.
-2. **Broadcast slate** — left title and explanation; right CSS-perspective monitor. The monitor contains the dynamic episode number, air date, status, one primary action and one refresh action.
-3. **Sequence line** — compact schedule / verify / open labels below the monitor.
-4. **Footer** — short non-affiliation note and TheTVDB guide link.
+1. **Desktop wallpaper** — CSS sky, soft clouds and rolling hills. One shortcut sits in the upper-left corner.
+2. **BB20 Viewer window** — blue XP-style title bar, working window controls, clean toolbar and silver frame.
+3. **Task pane** — show identity, short instructions, schedule refresh and episode-guide link.
+4. **Episode workspace** — large episode number, date, clear schedule state, Watch button and manual refresh.
+5. **Window status bar** — schedule state, schedule source and season.
+6. **Taskbar** — green Start button, running app button, clock and IST label.
+7. **Start menu** — open app, refresh schedule, episode guide and current scheduled episode summary.
 
 ## 11. Copy hooks
-- Hero: “THE RIGHT EPISODE.”
-- Support line: “Today's scheduled episode, checked against the destination before it opens.”
-- Button: “VERIFY & WATCH EP###”
-- Unavailable state: “EP### is not available right now. Please try again later.”
+- Window title: “BB20 Viewer”.
+- Main heading: “Latest episode”.
+- Supporting line: “Find the latest scheduled episode and open the correct one.”
+- Primary action: “Watch episode EP###”.
+- Safety line: “No auto-redirect · Opens only after you click Watch.”
 
 ## 12. Technical hooks
-- `GET /api/status` supplies the India schedule date and episode number.
-- `POST /api/watch` verifies the exact PlayDrive destination.
-- Open the destination only when the server confirms the requested episode.
-- Keep the schedule selection independent from the upload check.
-- Do not add a player, iframe or media extraction.
+- `GET /api/status` selects the episode from the India schedule.
+- `POST /api/watch` checks the exact PlayDrive episode.
+- Redirect only when the exact scheduled episode is confirmed.
+- Opening the website must never redirect automatically.
+- Keep the schedule / upload logic unchanged.
+- No player, iframe, media extraction or hosting.
 
 ## 13. Motion choreography
-- Hero: use a horizontal clip-path reveal on the monitor, not a fade-up.
-- Depth: use a small pointer-driven CSS perspective shift on the monitor. Disable it for reduced-motion users and touch layouts.
-- Micro-interaction: the burgundy action arrow moves a few pixels on hover; focus states remain visible.
-- A thin top progress line tracks page scroll.
+- Window: a short scale-and-position reveal on first open.
+- Start menu: a short upward reveal from the taskbar.
+- Controls: quick visual feedback for hover, press and focus.
+- Disable motion when the user requests reduced motion.
 
 ## 14. Critical rules / banned moves
-- Do not change the schedule mapping or exact-episode verification logic.
-- Do not redirect on page load.
-- Do not open an older episode when PlayDrive redirects to it.
-- Do not use unrelated 3D, stock imagery, fake show artwork, gradient meshes, icon cards or a generic three-column feature grid.
-- Do not add extra sections that compete with the Watch action.
-- Keep the supplied black, burgundy and white palette.
+- Do not copy the original Windows XP Bliss wallpaper.
+- Do not create extra fake applications, folders, files or decorative desktop icons.
+- Do not use a cluttered full-screen desktop that makes the episode action hard to find.
+- Keep the window controls functional.
+- Keep the Start menu actions functional.
+- Do not use the previous black / burgundy editorial theme.
+- Do not change the India schedule or episode verification behaviour.
 
 ## 15. Render verification checkpoint
-- Desktop: capture at 1440×900. Confirm the monitor is fully visible, proportional and not cropped. Confirm the white episode display has strong contrast and the burgundy action is clear.
-- Mobile: capture at 390×844. Confirm the monitor is unrotated, fills the available width, and the Watch and refresh actions remain visible.
-- Functional check: page load calls only `/api/status`; pressing Watch calls `/api/watch`; an EP099-to-EP098 redirect must keep the user on BB20 and show the unavailable state.
-- Accessibility: tab through the links and buttons, verify focus indicators, readable text and reduced-motion behavior.
+- Desktop capture: 1440×900. Check that the app window is centered, the title bar and controls are visible, and the taskbar does not cover the content.
+- Mobile capture: 390×844. Check that the task pane, episode number, Watch action and taskbar fit without horizontal scrolling.
+- Interaction: test Start menu, open shortcut, minimize, maximize / restore, close and restore from the taskbar.
+- Function: page load calls only `/api/status`; Watch click calls `/api/watch`; wrong-episode verification must not redirect.
+- Accessibility: test keyboard focus, Escape to close Start menu, readable contrast and reduced-motion behavior.
