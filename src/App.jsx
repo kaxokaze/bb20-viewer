@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./styles.css";
 
 const GUIDE_URL = "https://www.thetvdb.com/series/bigg-boss/seasons/official/20";
@@ -20,9 +20,24 @@ function padEpisode(value) {
 }
 
 function AppleSpinner({size = 22, inverse = false}) {
-  return <span className={"apple-spinner" + (inverse ? " apple-spinner-inverse" : "")} style={{width:size,height:size}} aria-hidden="true">
+  const playerRef = useRef(null);
+  const [loaded,setLoaded] = useState(false);
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    const onLoad = () => setLoaded(true);
+    const onLoadError = () => setLoaded(false);
+    player.addEventListener("load",onLoad);
+    player.addEventListener("loadError",onLoadError);
+    if (player.dotLottie?.isLoaded) onLoad();
+    return () => {
+      player.removeEventListener("load",onLoad);
+      player.removeEventListener("loadError",onLoadError);
+    };
+  },[]);
+  return <span className={"apple-spinner" + (inverse ? " apple-spinner-inverse" : "") + (loaded ? " is-loaded" : "")} style={{width:size,height:size}} aria-hidden="true">
     <span className="spinner-fallback" />
-    <dotlottie-wc src={LOTTIE_URL} autoplay loop />
+    <dotlottie-wc ref={playerRef} src={LOTTIE_URL} autoplay loop />
   </span>;
 }
 
@@ -49,6 +64,7 @@ export default function App() {
   const [scheduleLoading,setScheduleLoading] = useState(true);
   const [archiveOpen,setArchiveOpen] = useState(false);
   const [archiveSearch,setArchiveSearch] = useState("");
+  const [activeLink,setActiveLink] = useState("");
   const [themeMode,setThemeMode] = useState(() => {
     try {
       const saved = window.localStorage.getItem(THEME_KEY);
@@ -213,8 +229,9 @@ export default function App() {
     setArchiveOpen(true);
   }
 
-  function linkClickFeedback() {
-    // The destination opens normally; the compact spinner is reserved for real loading work.
+  function linkClickFeedback(name) {
+    setActiveLink(name);
+    window.setTimeout(() => setActiveLink(current => current === name ? "" : current),650);
   }
 
   return (
@@ -331,9 +348,9 @@ export default function App() {
         <div className="footer-inner">
           <div className="footer-brand"><img src="/brand-mark.svg" alt=""/><span>BB20 VIEWER</span><small>Unofficial fan project</small></div>
           <div className="footer-links">
-            <a href={GUIDE_URL} target="_blank" rel="noreferrer" onClick={linkClickFeedback}>Episode guide <Icon name="external"/></a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer"><Icon name="instagram"/>@arptshrma1</a>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer"><Icon name="github"/>kaxokaze</a>
+            <a href={GUIDE_URL} target="_blank" rel="noreferrer" onClick={() => linkClickFeedback("source")}>{activeLink === "source" ? <AppleSpinner size={14}/> : <Icon name="external"/>}Episode guide</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" onClick={() => linkClickFeedback("instagram")}>{activeLink === "instagram" ? <AppleSpinner size={14}/> : <Icon name="instagram"/>}@arptshrma1</a>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" onClick={() => linkClickFeedback("github")}>{activeLink === "github" ? <AppleSpinner size={14}/> : <Icon name="github"/>}kaxokaze</a>
           </div>
           <span className="footer-note">Not affiliated with the show.</span>
         </div>

@@ -114,7 +114,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit}a{color:inh
 .apple-spinner{position:relative;display:inline-block;flex:none;overflow:hidden;vertical-align:middle}
 .apple-spinner dotlottie-wc{position:absolute;inset:0;display:block;width:100%;height:100%}
 .spinner-fallback{position:absolute;inset:14%;border:2px solid color-mix(in srgb,currentColor 14%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}
-.apple-spinner:has(dotlottie-wc:defined) .spinner-fallback{opacity:0}
+.apple-spinner.is-loaded .spinner-fallback{opacity:0}
 .apple-spinner-inverse dotlottie-wc{filter:brightness(0) invert(1)}
 .apple-spinner-inverse .spinner-fallback{border-color:rgba(255,255,255,.25);border-top-color:#fff}
 :root[data-theme="dark"] .apple-spinner:not(.apple-spinner-inverse) dotlottie-wc{filter:brightness(0) invert(1)}
