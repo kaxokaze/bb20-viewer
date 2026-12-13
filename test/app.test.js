@@ -12,6 +12,8 @@ import {
 } from "../server.js";
 
 const GUIDE = '<table>' +
+  '<tr><td>S20E01</td><td><p>September 6, 2026</p></td></tr>' +
+  '<tr><td>S20E02</td><td><p>September 7, 2026</p></td></tr>' +
   '<tr><td>S20E98</td><td><p>December 12, 2026</p></td></tr>' +
   '<tr><td>S20E99</td><td><p>December 13, 2026</p></td></tr>' +
   '<tr><td>S20E100</td><td><p>December 14, 2026</p></td></tr>' +
@@ -33,6 +35,12 @@ test("episode guide parser maps air dates to episode numbers", () => {
   assert.equal(map.get("2026-12-12"), 98);
   assert.equal(map.get("2026-12-13"), 99);
   assert.equal(map.get("2026-12-14"), 100);
+});
+
+test("episode guide includes the season archive from EP001", () => {
+  const map = parseEpisodeGuide(GUIDE);
+  assert.equal(map.get("2026-09-06"), 1);
+  assert.equal(map.get("2026-09-07"), 2);
 });
 
 test("episode guide parser fails on empty or invalid data", () => {
@@ -120,6 +128,49 @@ test("status loading does not check PlayDrive before the Watch button is pressed
   assert.equal(calls, 1);
 });
 
+test("season archive returns episodes in ascending order from EP001", async () => {
+  const service = createStatusService({
+    fetchImpl: async url => response(url, GUIDE),
+    nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
+    useCache: false
+  });
+  const episodes = await service.getEpisodes();
+  assert.deepEqual(episodes.map(item => item.episodeNumber), [1, 2, 98, 99, 100]);
+  assert.equal(episodes[0].airDate, "2026-09-06");
+  assert.equal(episodes[0].targetUrl, buildPlayDriveUrl(1));
+});
+
+test("selected older episode is verified against its own PlayDrive URL", async () => {
+  let checkedUrl = null;
+  const service = createStatusService({
+    fetchImpl: async url => {
+      if (url === EPISODE_GUIDE_URL) return response(url, GUIDE);
+      checkedUrl = url;
+      return response(url, "<title>Bigg Boss S20E01: Episode 1 - HDHub4u</title>");
+    },
+    nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
+    useCache: false
+  });
+  const result = await service.verifyEpisode(1);
+  assert.equal(checkedUrl, buildPlayDriveUrl(1));
+  assert.equal(result.available, true);
+  assert.equal(result.episodeNumber, 1);
+  assert.equal(result.airDate, "2026-09-06");
+  assert.equal(result.targetUrl, buildPlayDriveUrl(1));
+});
+
+test("archive verification rejects an episode absent from the guide", async () => {
+  const service = createStatusService({
+    fetchImpl: async url => response(url, GUIDE),
+    nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
+    useCache: false
+  });
+  const result = await service.verifyEpisode(3);
+  assert.equal(result.available, false);
+  assert.equal(result.state, "not-found");
+  assert.equal(result.targetUrl, null);
+});
+
 test("Watch verification rejects scheduled EP99 while PlayDrive still serves EP98", async () => {
   let calls = 0;
   const fetchImpl = async url => {
@@ -202,6 +253,46 @@ test("/api/status selects the episode but does not check or redirect", async () 
     const data = await result.json();
     assert.equal(data.episodeNumber, 99);
     assert.equal(checks, 0);
+  });
+});
+
+test("/api/episodes returns the archive in ascending episode order", async () => {
+  await withServer({
+    getStatus: async () => ({ state: "unknown" }),
+    getEpisodes: async () => [
+      { episodeNumber: 1, airDate: "2026-09-06" },
+      { episodeNumber: 2, airDate: "2026-09-07" }
+    ],
+    verifyCurrentEpisode: async () => ({ available: false }),
+    verifyEpisode: async () => ({ available: false })
+  }, async base => {
+    const result = await fetch(base + "/api/episodes");
+    assert.equal(result.status, 200);
+    const data = await result.json();
+    assert.equal(data.firstEpisode, 1);
+    assert.equal(data.lastEpisode, 2);
+    assert.deepEqual(data.episodes.map(item => item.episodeNumber), [1, 2]);
+  });
+});
+
+test("/api/watch verifies the episode number selected from the archive", async () => {
+  await withServer({
+    getStatus: async () => ({ state: "ready", episodeNumber: 99 }),
+    verifyCurrentEpisode: async () => ({ available: false }),
+    verifyEpisode: async number => ({
+      available: true, state: "ready", episodeNumber: number,
+      targetUrl: buildPlayDriveUrl(number)
+    })
+  }, async base => {
+    const result = await fetch(base + "/api/watch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ episodeNumber: 1 })
+    });
+    assert.equal(result.status, 200);
+    const data = await result.json();
+    assert.equal(data.episodeNumber, 1);
+    assert.equal(data.targetUrl, buildPlayDriveUrl(1));
   });
 });
 

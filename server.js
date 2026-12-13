@@ -269,44 +269,98 @@ export function createStatusService({
     });
   }
 
-  async function verifyCurrentEpisode() {
-    const status = await getStatus();
-    if (status.state !== "ready" || !status.episodeNumber || !status.targetUrl) {
+  async function getEpisodes() {
+    const map = await getEpisodeMap();
+    return [...map.entries()]
+      .map(([airDate, episodeNumber]) => ({
+        episodeNumber,
+        airDate,
+        targetUrl: buildPlayDriveUrl(episodeNumber)
+      }))
+      .sort((a, b) => a.episodeNumber - b.episodeNumber);
+  }
+
+  async function verifyEpisode(episodeNumber) {
+    if (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 999) {
+      return {
+        state: "invalid",
+        available: false,
+        episodeNumber: null,
+        airDate: null,
+        targetUrl: null,
+        message: "Choose a valid episode number."
+      };
+    }
+
+    let episodes;
+    try {
+      episodes = await getEpisodes();
+    } catch {
       return {
         state: "unknown",
         available: false,
-        episodeNumber: status.episodeNumber || null,
+        episodeNumber,
+        airDate: null,
         targetUrl: null,
-        message: status.message || "The scheduled episode is not listed right now."
+        message: "We cannot load the season archive right now. Please try again."
+      };
+    }
+
+    const selected = episodes.find(item => item.episodeNumber === episodeNumber);
+    if (!selected) {
+      return {
+        state: "not-found",
+        available: false,
+        episodeNumber,
+        airDate: null,
+        targetUrl: null,
+        message: "EP" + String(episodeNumber).padStart(3, "0") + " is not listed in the Season 20 guide."
       };
     }
 
     const check = await checkPlayDriveEpisode({
       fetchImpl,
-      episodeNumber: status.episodeNumber,
-      targetUrl: status.targetUrl
+      episodeNumber: selected.episodeNumber,
+      targetUrl: selected.targetUrl
     });
 
     if (!check.available) {
       return {
         state: "unavailable",
         available: false,
-        episodeNumber: status.episodeNumber,
+        episodeNumber: selected.episodeNumber,
+        airDate: selected.airDate,
         targetUrl: null,
-        message: "EP" + String(status.episodeNumber).padStart(3, "0") + " is not available right now. Please try again later."
+        message: "EP" + String(selected.episodeNumber).padStart(3, "0") + " is not available right now. Please try again later."
       };
     }
 
     return {
       state: "ready",
       available: true,
-      episodeNumber: status.episodeNumber,
-      targetUrl: status.targetUrl,
-      message: "EP" + String(status.episodeNumber).padStart(3, "0") + " is available. Opening episode."
+      episodeNumber: selected.episodeNumber,
+      airDate: selected.airDate,
+      targetUrl: selected.targetUrl,
+      message: "EP" + String(selected.episodeNumber).padStart(3, "0") + " is available. Opening episode."
     };
   }
 
-  return { getStatus, verifyCurrentEpisode };
+  async function verifyCurrentEpisode() {
+    const status = await getStatus();
+    if (status.state !== "ready" || !status.episodeNumber) {
+      return {
+        state: "unknown",
+        available: false,
+        episodeNumber: status.episodeNumber || null,
+        airDate: status.airDate || null,
+        targetUrl: null,
+        message: status.message || "The scheduled episode is not listed right now."
+      };
+    }
+    return verifyEpisode(status.episodeNumber);
+  }
+
+  return { getStatus, getEpisodes, verifyEpisode, verifyCurrentEpisode };
 }
 
 const DIST_ROOT = resolve(fileURLToPath(new URL("./dist/", import.meta.url)));
@@ -333,6 +387,22 @@ const securityHeaders = {
   "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
 };
 
+async function readRequestJson(req, maxBytes = 4096) {
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk.toString("utf8");
+    if (Buffer.byteLength(raw, "utf8") > maxBytes) {
+      throw new Error("Request body is too large");
+    }
+  }
+  if (!raw.trim()) return {};
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Request body must be a JSON object");
+  }
+  return value;
+}
+
 function send(res, code, type, body, extra = {}) {
   res.writeHead(code, { ...securityHeaders, "content-type": type, ...extra });
   res.end(body);
@@ -349,11 +419,37 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
     const url = new URL(req.url || "/", "http://localhost");
 
     if (url.pathname === "/api/watch" && req.method === "POST") {
+      let body;
       try {
-        const result = await statusService.verifyCurrentEpisode();
+        body = await readRequestJson(req);
+      } catch {
         return send(
           res,
-          result.available ? 200 : 409,
+          400,
+          "application/json; charset=utf-8",
+          JSON.stringify({ state: "invalid", available: false, message: "Send a valid JSON object with an episode number." })
+        );
+      }
+
+      try {
+        let result;
+        if (body.episodeNumber === undefined) {
+          result = await statusService.verifyCurrentEpisode();
+        } else if (Number.isInteger(body.episodeNumber)) {
+          result = await statusService.verifyEpisode(body.episodeNumber);
+        } else {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify({ state: "invalid", available: false, message: "Episode number must be a whole number." })
+          );
+        }
+
+        const statusCode = result.available ? 200 : result.state === "not-found" ? 404 : 409;
+        return send(
+          res,
+          statusCode,
           "application/json; charset=utf-8",
           JSON.stringify(result)
         );
@@ -383,6 +479,38 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
 
     if (url.pathname === "/health") {
       return send(res, 200, "application/json; charset=utf-8", JSON.stringify({ status: "ok" }));
+    }
+
+    if (url.pathname === "/api/episodes") {
+      try {
+        const episodes = await statusService.getEpisodes();
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify({
+            state: "ready",
+            seasonNumber: SEASON_NUMBER,
+            count: episodes.length,
+            firstEpisode: episodes[0]?.episodeNumber ?? null,
+            lastEpisode: episodes.at(-1)?.episodeNumber ?? null,
+            episodes: episodes.map(({ episodeNumber, airDate }) => ({ episodeNumber, airDate }))
+          })
+        );
+      } catch {
+        return send(
+          res,
+          503,
+          "application/json; charset=utf-8",
+          JSON.stringify({
+            state: "unknown",
+            seasonNumber: SEASON_NUMBER,
+            count: 0,
+            episodes: [],
+            message: "We cannot load the season archive right now. Please try again."
+          })
+        );
+      }
     }
 
     if (url.pathname === "/api/status") {
