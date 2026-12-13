@@ -3,213 +3,188 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#C21121">
-  <meta name="description" content="A clean, simple way to find and verify the latest Bigg Boss Season 20 episode.">
-  <title>BB20 Viewer — The Right Episode</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Find the latest scheduled Bigg Boss Season 20 episode. Verify the exact episode before opening it.">
+  <title>BB20 Viewer — Latest Episode</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
     :root{
       color-scheme:light;
-      --berry:#C21121;
-      --berry-deep:#A70F1D;
-      --ice:#B3E6FB;
-      --ice-deep:#8BD2F1;
-      --ink:#172832;
-      --muted:#637681;
-      --muted-light:#83939B;
-      --paper:#F8FCFE;
+      --black:#000000;
+      --burgundy:#6D001A;
       --white:#FFFFFF;
-      --line:rgba(23,40,50,.11);
-      --shadow:0 20px 55px rgba(30,73,91,.12);
-      --radius:22px;
+      --paper:#F7F7F7;
+      --ink:#101010;
+      --muted:#6B6B6B;
+      --line:#E7E7E7;
+      --soft-line:rgba(255,255,255,.18);
     }
     *{box-sizing:border-box}
-    html{min-width:320px;min-height:100%;background:#F3FAFD;scroll-behavior:smooth}
+    html{min-width:320px;min-height:100%;background:var(--white);scroll-behavior:smooth}
     body{
-      min-height:100vh;
-      margin:0;
-      background:
-        linear-gradient(180deg,#FFFFFF 0,#F3FAFD 440px,#F7FCFE 100%);
-      color:var(--ink);
+      min-height:100vh;margin:0;background:var(--white);color:var(--ink);
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      -webkit-font-smoothing:antialiased;
-      text-rendering:optimizeLegibility;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     }
     button,a{-webkit-tap-highlight-color:transparent}
     button{font:inherit}
-    a{color:inherit}
     .topbar{
-      width:min(1180px,calc(100% - 56px));
-      height:78px;
-      margin:0 auto;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
+      width:min(1240px,calc(100% - 64px));height:76px;margin:0 auto;
+      display:flex;align-items:center;justify-content:space-between;
       border-bottom:1px solid var(--line);
     }
-    .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+    .brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--black)}
     .brand-mark{
-      width:38px;height:38px;display:grid;place-items:center;
-      border-radius:11px;background:var(--berry);color:var(--ice);
-      font-size:15px;font-weight:900;letter-spacing:-.08em;
-      box-shadow:0 5px 14px rgba(194,17,33,.18);
+      width:35px;height:35px;display:grid;place-items:center;
+      background:var(--burgundy);color:var(--white);
+      font-size:14px;font-weight:900;letter-spacing:-.08em;
     }
-    .brand-copy{display:flex;align-items:baseline;gap:7px}
-    .brand-copy strong{font-size:14px;font-weight:850;letter-spacing:.08em}
-    .brand-copy span{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.17em}
-    .topbar-meta{display:flex;align-items:center;gap:20px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.14em}
-    .topbar-season{padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--berry);background:#fff}
-    .topbar-year{font-variant-numeric:tabular-nums}
-    .page-shell{width:min(1180px,calc(100% - 56px));margin:0 auto}
-    .hero-panel{
-      display:grid;grid-template-columns:minmax(0,1.02fr) minmax(390px,.98fr);
-      min-height:530px;margin:48px 0 0;overflow:hidden;
-      border-radius:27px;background:var(--berry);
-      box-shadow:0 24px 70px rgba(81,20,31,.14);
+    .brand-word{display:flex;align-items:baseline;gap:7px}
+    .brand-word strong{font-size:13px;font-weight:900;letter-spacing:.1em}
+    .brand-word span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.2em}
+    .top-meta{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.13em}
+    .top-meta .season{color:var(--burgundy)}
+    .top-meta .year{font-variant-numeric:tabular-nums}
+    .page{width:min(1240px,calc(100% - 64px));margin:36px auto 0}
+    .feature{
+      display:grid;grid-template-columns:minmax(0,1.1fr) minmax(90px,.36fr) minmax(0,1.15fr);
+      min-height:520px;overflow:hidden;background:var(--black);
     }
-    .hero-copy{
+    .black-panel{
       display:flex;flex-direction:column;justify-content:space-between;
-      padding:clamp(38px,5.3vw,68px);color:#fff;
-      background:var(--berry);
+      padding:clamp(34px,5vw,64px);background:var(--black);color:var(--white);
     }
     .eyebrow{
-      display:inline-flex;align-items:center;gap:10px;
-      color:rgba(255,255,255,.83);font-size:10px;font-weight:800;
-      letter-spacing:.2em;text-transform:uppercase;
+      display:flex;align-items:center;gap:10px;color:#D2D2D2;
+      font-size:9px;font-weight:800;letter-spacing:.2em;
     }
-    .eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--ice)}
+    .eyebrow-mark{width:7px;height:7px;background:var(--burgundy)}
     h1{
-      max-width:620px;margin:50px 0 19px;
-      font-size:clamp(43px,5.5vw,72px);font-weight:790;
-      line-height:.99;letter-spacing:-.065em;text-wrap:balance;
+      max-width:560px;margin:58px 0 18px;
+      font-size:clamp(44px,5.7vw,76px);font-weight:850;
+      line-height:.96;letter-spacing:-.075em;text-wrap:balance;
     }
-    h1 span{color:var(--ice)}
-    .hero-description{max-width:390px;margin:0;color:rgba(255,255,255,.82);font-size:15px;line-height:1.8}
-    .hero-bottom{display:flex;align-items:center;gap:15px;margin-top:54px;padding-top:19px;border-top:1px solid rgba(255,255,255,.22)}
-    .hero-bottom span{color:rgba(255,255,255,.82);font-size:9px;font-weight:750;letter-spacing:.14em}
-    .hero-bottom-mark{width:28px;height:1px;background:var(--ice)}
-    .episode-side{
+    h1 span{color:#BEBEBE}
+    .hero-copy{max-width:370px;margin:0;color:#B7B7B7;font-size:13px;line-height:1.8}
+    .black-footer{
+      display:flex;align-items:center;gap:12px;margin-top:48px;
+      padding-top:17px;border-top:1px solid var(--soft-line);
+      color:#B8B8B8;font-size:9px;font-weight:800;letter-spacing:.15em;
+    }
+    .black-footer-line{width:24px;height:1px;background:var(--burgundy)}
+    .burgundy-panel{
       display:flex;align-items:center;justify-content:center;
-      padding:clamp(25px,4vw,48px);background:var(--ice);
+      position:relative;overflow:hidden;background:var(--burgundy);color:var(--white);
     }
-    .episode-card{
-      width:100%;max-width:445px;padding:clamp(25px,3.4vw,36px);
-      border:1px solid rgba(23,40,50,.08);border-radius:20px;
-      background:var(--paper);box-shadow:var(--shadow);
+    .vertical-label{
+      writing-mode:vertical-rl;transform:rotate(180deg);
+      font-size:clamp(20px,2.8vw,34px);font-weight:900;
+      letter-spacing:.08em;white-space:nowrap;
     }
-    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .card-kicker{color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.17em}
-    .season-pill{
-      padding:7px 10px;border:1px solid rgba(194,17,33,.15);
-      border-radius:999px;background:rgba(194,17,33,.055);
-      color:var(--berry);font-size:9px;font-weight:850;letter-spacing:.12em;
+    .vertical-season{
+      position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+      color:rgba(255,255,255,.56);font-size:9px;font-weight:800;
+      letter-spacing:.18em;writing-mode:vertical-rl;
     }
-    .episode-label{margin:34px 0 5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.17em}
+    .episode-panel{
+      display:flex;align-items:center;justify-content:center;
+      padding:clamp(26px,4.4vw,54px);background:var(--white);
+    }
+    .episode-content{width:100%;max-width:430px}
+    .episode-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .card-kicker{color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.17em}
+    .season-badge{
+      padding:7px 10px;border:1px solid var(--line);
+      color:var(--burgundy);font-size:9px;font-weight:900;letter-spacing:.12em;
+    }
+    .episode-label{margin:48px 0 8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.18em}
     .episode-number{
-      display:flex;align-items:baseline;gap:10px;
-      color:var(--berry);font-size:clamp(56px,6.2vw,76px);
-      font-weight:850;line-height:1;letter-spacing:-.075em;
-      font-variant-numeric:tabular-nums;
+      display:flex;align-items:baseline;gap:9px;color:var(--black);
+      font-size:clamp(58px,6.6vw,82px);font-weight:900;
+      letter-spacing:-.085em;line-height:.95;font-variant-numeric:tabular-nums;
     }
-    .episode-number span{color:#9AAAB2;font-size:15px;font-weight:750;letter-spacing:.01em}
-    .episode-meta{display:flex;align-items:center;gap:9px;margin-top:17px;color:var(--muted);font-size:12px;font-weight:600}
-    .calendar-mark{
-      width:17px;height:17px;display:inline-grid;place-items:center;
-      border:1px solid rgba(23,40,50,.28);border-radius:5px;
-      color:var(--berry);font-size:10px;font-weight:900;
+    .episode-number span{color:#969696;font-size:14px;font-weight:800;letter-spacing:0}
+    .episode-date{
+      display:flex;align-items:center;gap:9px;margin-top:18px;
+      color:#555;font-size:12px;font-weight:650;
     }
-    .card-divider{height:1px;margin:25px 0 19px;background:var(--line)}
+    .date-mark{width:15px;height:15px;border:1px solid #8A8A8A;display:grid;place-items:center;color:var(--burgundy);font-size:8px;font-weight:900}
+    .rule{height:1px;margin:27px 0 19px;background:var(--line)}
     .status-row{display:flex;align-items:center;gap:9px}
-    .status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--berry)}
-    .live-state{color:var(--berry);font-size:10px;font-weight:850;letter-spacing:.14em}
-    .status-message{
-      min-height:44px;margin:11px 0 18px;color:#50636E;
-      font-size:12px;line-height:1.7;
-    }
+    .status-dot{width:7px;height:7px;flex:none;background:var(--burgundy)}
+    .live-state{color:var(--burgundy);font-size:9px;font-weight:900;letter-spacing:.15em}
+    .status-message{min-height:43px;margin:10px 0 18px;color:#606060;font-size:11px;line-height:1.7}
     .watch-button{
-      width:100%;min-height:54px;padding:0 18px;
-      display:flex;align-items:center;justify-content:space-between;gap:14px;
-      border:1px solid var(--berry);border-radius:10px;
-      background:var(--berry);color:#fff;
-      font-size:11px;font-weight:850;letter-spacing:.1em;text-align:left;
-      cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      width:100%;min-height:54px;padding:0 17px;border:1px solid var(--burgundy);
+      background:var(--burgundy);color:var(--white);text-align:left;
+      font-size:10px;font-weight:900;letter-spacing:.11em;cursor:pointer;
+      transition:background .16s ease,transform .16s ease;
     }
-    .watch-button:not(:disabled):hover{
-      transform:translateY(-1px);background:var(--berry-deep);
-      box-shadow:0 8px 18px rgba(194,17,33,.19);
+    .watch-button:not(:disabled):hover{background:#520014;transform:translateY(-1px)}
+    .watch-button:disabled{opacity:.42;cursor:not-allowed}
+    .watch-arrow{
+      width:27px;height:27px;display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.42);font-size:14px;flex:none;
     }
-    .button-arrow{width:28px;height:28px;display:grid;place-items:center;flex:none;border:1px solid rgba(255,255,255,.34);border-radius:8px;font-size:15px}
-    .watch-button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
-    .button-hint{margin:11px 0 0;color:var(--muted-light);font-size:10px;line-height:1.5;text-align:center}
+    .button-hint{margin:10px 0 0;color:#8A8A8A;font-size:9px;line-height:1.5;text-align:center}
     .retry-button{
-      display:block;margin:14px auto 0;padding:6px 10px;border:0;
-      background:transparent;color:var(--muted);font-size:9px;
-      font-weight:850;letter-spacing:.16em;cursor:pointer;
+      display:block;margin:12px auto 0;padding:7px 10px;border:0;
+      background:transparent;color:#777;font-size:9px;font-weight:900;
+      letter-spacing:.15em;cursor:pointer;
     }
-    .retry-button:hover{color:var(--berry)}
-    .retry-button:disabled{opacity:.45;cursor:wait}
-    .state-ready .status-dot{background:var(--berry)}
-    .state-unavailable .status-dot,.state-error .status-dot{background:#7F3038}
-    .state-unavailable .live-state,.state-error .live-state{color:#8D2631}
-    .state-loading .status-dot{animation:pulse 1.2s ease-in-out infinite}
-    @keyframes pulse{50%{opacity:.35;transform:scale(.78)}}
-    .steps{
+    .retry-button:hover{color:var(--burgundy)}
+    .retry-button:disabled{opacity:.42;cursor:wait}
+    .state-unavailable .live-state,.state-error .live-state{color:var(--burgundy)}
+    .state-unavailable .status-dot,.state-error .status-dot{background:#999}
+    .state-loading .status-dot{animation:pulse 1.15s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.3;transform:scale(.75)}}
+    .process{
       display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-      margin:24px 0 0;border:1px solid var(--line);border-radius:18px;
-      background:#fff;box-shadow:0 10px 30px rgba(30,73,91,.045);
+      margin-top:16px;border:1px solid var(--line);background:var(--white);
     }
-    .step{display:flex;gap:15px;align-items:flex-start;padding:23px 25px}
-    .step+.step{border-left:1px solid var(--line)}
-    .step-number{
-      display:grid;place-items:center;width:29px;height:29px;flex:none;
-      border-radius:9px;background:rgba(179,230,251,.55);color:var(--berry);
-      font-size:10px;font-weight:900;
-    }
-    .step strong{display:block;margin:1px 0 5px;font-size:11px;font-weight:850;letter-spacing:.02em}
-    .step p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+    .process-item{display:flex;align-items:center;gap:13px;padding:18px 20px}
+    .process-item+.process-item{border-left:1px solid var(--line)}
+    .process-num{color:var(--burgundy);font-size:10px;font-weight:900;letter-spacing:.08em}
+    .process-text{color:#595959;font-size:10px;font-weight:750;letter-spacing:.025em}
     .footer{
       display:flex;align-items:center;justify-content:space-between;gap:18px;
-      padding:27px 0 30px;margin-top:10px;color:var(--muted);
-      font-size:9px;letter-spacing:.06em;
+      padding:25px 0 29px;color:#777;font-size:9px;
     }
-    .footer-brand{font-weight:850;letter-spacing:.14em;color:var(--ink)}
-    .footer-note{color:var(--muted-light);letter-spacing:0;text-align:center}
-    .footer a{color:var(--berry);font-weight:800;text-decoration:none;white-space:nowrap}
+    .footer-brand{color:var(--black);font-weight:900;letter-spacing:.15em}
+    .footer-note{text-align:center}
+    .footer a{color:var(--burgundy);font-weight:900;letter-spacing:.1em;text-decoration:none;white-space:nowrap}
     .footer a:hover{text-decoration:underline;text-underline-offset:3px}
-    button:focus-visible,a:focus-visible{outline:3px solid #1B5C78;outline-offset:3px}
-    @media(max-width:900px){
-      .hero-panel{grid-template-columns:1fr;min-height:0}
-      .hero-copy{min-height:370px;padding:42px}
-      h1{margin:42px 0 17px;font-size:clamp(46px,8vw,68px)}
-      .hero-bottom{margin-top:38px}
-      .episode-side{padding:30px}
-      .episode-card{max-width:600px}
+    button:focus-visible,a:focus-visible{outline:3px solid #A64B62;outline-offset:3px}
+    @media(max-width:920px){
+      .feature{grid-template-columns:minmax(0,1fr) 74px minmax(0,1.05fr);min-height:480px}
+      .black-panel{padding:35px}
+      .episode-panel{padding:28px}
+      h1{font-size:clamp(42px,6.3vw,62px)}
     }
-    @media(max-width:620px){
-      .topbar,.page-shell{width:calc(100% - 32px)}
-      .topbar{height:68px}
-      .topbar-meta{gap:10px;font-size:9px}
-      .topbar-season{padding:7px 9px}
-      .brand-mark{width:34px;height:34px}
-      .brand-copy{gap:5px}
-      .brand-copy strong{font-size:12px}
-      .brand-copy span{font-size:8px}
-      .hero-panel{margin-top:23px;border-radius:19px}
-      .hero-copy{min-height:330px;padding:29px 25px}
-      .eyebrow{font-size:9px}
-      h1{margin:38px 0 15px;font-size:clamp(43px,12vw,59px)}
-      .hero-description{font-size:13px}
-      .hero-bottom{gap:10px;margin-top:34px;padding-top:15px}
-      .hero-bottom span{font-size:8px}
-      .episode-side{padding:19px 14px}
-      .episode-card{padding:23px 20px;border-radius:16px}
-      .episode-label{margin-top:29px}
-      .episode-number{font-size:61px}
-      .steps{grid-template-columns:1fr;margin-top:15px;border-radius:15px}
-      .step{padding:17px 18px}
-      .step+.step{border-top:1px solid var(--line);border-left:0}
-      .step p{font-size:10px}
-      .footer{align-items:flex-start;flex-wrap:wrap;gap:10px;padding:22px 0}
+    @media(max-width:680px){
+      .topbar,.page{width:calc(100% - 32px)}
+      .topbar{height:66px}
+      .top-meta{gap:10px;font-size:8px}
+      .brand-mark{width:32px;height:32px}
+      .brand-word strong{font-size:12px}
+      .brand-word span{font-size:8px}
+      .page{margin-top:20px}
+      .feature{grid-template-columns:1fr;min-height:0}
+      .black-panel{min-height:300px;padding:28px 24px}
+      h1{margin:42px 0 15px;font-size:clamp(46px,12vw,62px)}
+      .hero-copy{font-size:12px}
+      .black-footer{margin-top:35px}
+      .burgundy-panel{min-height:62px;padding:0 22px;justify-content:flex-start}
+      .vertical-label{writing-mode:horizontal-tb;transform:none;font-size:13px;letter-spacing:.14em}
+      .vertical-season{right:20px;bottom:auto;left:auto;top:50%;transform:translateY(-50%);writing-mode:horizontal-tb;font-size:8px}
+      .episode-panel{padding:29px 23px}
+      .episode-label{margin-top:36px}
+      .episode-number{font-size:68px}
+      .process{grid-template-columns:1fr;margin-top:12px}
+      .process-item{padding:14px 17px}
+      .process-item+.process-item{border-top:1px solid var(--line);border-left:0}
+      .footer{flex-wrap:wrap;align-items:flex-start;gap:9px 14px;padding:20px 0}
       .footer-note{order:3;width:100%;text-align:left}
     }
     @media(prefers-reduced-motion:reduce){
@@ -219,7 +194,7 @@
   </style>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const card = document.querySelector(".episode-card");
+      const card = document.querySelector(".episode-content");
       const liveStateLabel = document.querySelector("#live-state-label");
       const episodeNumber = document.querySelector("#episode-number");
       const episodeDate = document.querySelector("#episode-date");
@@ -237,9 +212,7 @@
         if (!value) return "Date unavailable";
         const parts = value.split("-").map(Number);
         return new Intl.DateTimeFormat("en-IN", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
+          day: "numeric", month: "long", year: "numeric",
           timeZone: "Asia/Kolkata"
         }).format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12)));
       }
@@ -367,84 +340,75 @@
   <header class="topbar">
     <a class="brand" href="/" aria-label="BB20 Viewer home">
       <span class="brand-mark" aria-hidden="true">20</span>
-      <span class="brand-copy"><strong>BB20</strong><span>VIEWER</span></span>
+      <span class="brand-word"><strong>BB20</strong><span>VIEWER</span></span>
     </a>
-    <div class="topbar-meta">
-      <span class="topbar-season">SEASON 20</span>
-      <span class="topbar-year" id="current-year">2026</span>
+    <div class="top-meta">
+      <span class="season">SEASON 20</span>
+      <span class="year" id="current-year">2026</span>
     </div>
   </header>
 
-  <main class="page-shell">
-    <section class="hero-panel" aria-label="Latest Bigg Boss Season 20 episode">
-      <div class="hero-copy">
+  <main class="page">
+    <section class="feature" aria-label="Latest Bigg Boss Season 20 episode">
+      <div class="black-panel">
         <div>
-          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> BIGG BOSS · SEASON 20</div>
-          <h1>The right episode.<br><span>Every time.</span></h1>
-          <p class="hero-description">
-            One simple place for the latest scheduled episode. No guessing.
-            No wrong-episode redirects.
-          </p>
+          <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> BIGG BOSS · SEASON 20</div>
+          <h1>The latest episode.<br><span>Nothing more.</span></h1>
+          <p class="hero-copy">A simple episode shortcut. We select the scheduled date, check the exact episode, and open it only when it matches.</p>
         </div>
-        <div class="hero-bottom">
-          <span>SELECTED BY AIR DATE</span>
-          <span class="hero-bottom-mark" aria-hidden="true"></span>
+        <div class="black-footer">
+          <span>SELECTED BY DATE</span>
+          <span class="black-footer-line" aria-hidden="true"></span>
           <span>VERIFIED BEFORE OPEN</span>
         </div>
       </div>
 
-      <div class="episode-side">
-        <section class="episode-card" aria-live="polite" aria-busy="true">
-          <div class="card-top">
+      <div class="burgundy-panel" aria-label="Bigg Boss Season 20">
+        <span class="vertical-label">BIGG BOSS</span>
+        <span class="vertical-season">INDIA · 2026</span>
+      </div>
+
+      <section class="episode-panel" aria-label="Scheduled episode status">
+        <div class="episode-content" aria-live="polite" aria-busy="true">
+          <div class="episode-head">
             <span class="card-kicker">YOUR NEXT EPISODE</span>
-            <span class="season-pill">SEASON 20</span>
+            <span class="season-badge">S20</span>
           </div>
 
           <p class="episode-label">SCHEDULED EPISODE</p>
           <div class="episode-number" id="episode-number">—<span> / S20</span></div>
-          <div class="episode-meta">
-            <span class="calendar-mark" aria-hidden="true">D</span>
+          <div class="episode-date">
+            <span class="date-mark" aria-hidden="true">D</span>
             <span id="episode-date">Loading India schedule</span>
           </div>
 
-          <div class="card-divider"></div>
+          <div class="rule"></div>
 
           <div class="status-row">
             <span class="status-dot" aria-hidden="true"></span>
             <span class="live-state" id="live-state-label" aria-live="polite">CHECKING SCHEDULE</span>
           </div>
-          <p class="status-message" id="status-message" aria-live="polite">
-            Getting the scheduled episode for India.
-          </p>
+          <p class="status-message" id="status-message">Getting the scheduled episode for India.</p>
 
           <button class="watch-button" id="watch-button" type="button" aria-disabled="true" disabled>
             <span id="watch-label">LOADING SCHEDULE</span>
-            <span class="button-arrow" aria-hidden="true">↗</span>
+            <span class="watch-arrow" aria-hidden="true">↗</span>
           </button>
-          <p class="button-hint">The episode opens only after an exact match.</p>
+          <p class="button-hint">We open only after the exact episode is confirmed.</p>
           <button class="retry-button" id="retry-button" type="button">REFRESH SCHEDULE</button>
-        </section>
-      </div>
+        </div>
+      </section>
     </section>
 
-    <section class="steps" aria-label="How BB20 Viewer works">
-      <article class="step">
-        <span class="step-number">01</span>
-        <div><strong>Schedule first</strong><p>We select the episode for today's date in India.</p></div>
-      </article>
-      <article class="step">
-        <span class="step-number">02</span>
-        <div><strong>Check the exact match</strong><p>We reject old episodes and wrong redirects.</p></div>
-      </article>
-      <article class="step">
-        <span class="step-number">03</span>
-        <div><strong>Open only when ready</strong><p>No automatic redirect. You stay in control.</p></div>
-      </article>
+    <section class="process" aria-label="How the viewer works">
+      <div class="process-item"><span class="process-num">01</span><span class="process-text">SELECT THE SCHEDULED EPISODE</span></div>
+      <div class="process-item"><span class="process-num">02</span><span class="process-text">VERIFY THE EXACT MATCH</span></div>
+      <div class="process-item"><span class="process-num">03</span><span class="process-text">OPEN ONLY WHEN READY</span></div>
     </section>
 
     <footer class="footer">
       <span class="footer-brand">BB20 VIEWER</span>
-      <span class="footer-note">A personal episode shortcut · Not affiliated with the show or its broadcasters.</span>
+      <span class="footer-note">A personal episode shortcut · Not affiliated with the show.</span>
       <a href="https://www.thetvdb.com/series/bigg-boss/seasons/official/20" target="_blank" rel="noreferrer">EPISODE GUIDE ↗</a>
     </footer>
   </main>
