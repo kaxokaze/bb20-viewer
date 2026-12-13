@@ -138,7 +138,7 @@ test("status service does not fall back to yesterday when today's episode is abs
   const fetchImpl = async url => response(url, GUIDE);
   const service = createStatusService({
     fetchImpl,
-    nowProvider: () => new Date("2026-12-14T17:15:00.000Z"),
+    nowProvider: () => new Date("2026-12-15T17:15:00.000Z"),
     useCache: false
   });
   const status = await service.getStatus();
