@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { THEME_STORAGE_KEY, resolveTheme, toggleThemeState } from "./theme.js";
 import "./styles.css";
 
 const GUIDE_URL = "https://www.thetvdb.com/series/bigg-boss/seasons/official/20";
-const THEME_KEY = "bb20-theme";
 
 function getSystemTheme() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -10,7 +10,7 @@ function getSystemTheme() {
 
 function readThemeOverride() {
   try {
-    const saved = window.localStorage.getItem(THEME_KEY);
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     return saved === "light" || saved === "dark" ? saved : null;
   } catch {
     return null;
@@ -92,7 +92,7 @@ export default function App() {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveSearch, setArchiveSearch] = useState("");
   const [themeOverride, setThemeOverride] = useState(readThemeOverride);
-  const [theme, setTheme] = useState(() => readThemeOverride() || getSystemTheme());
+  const [theme, setTheme] = useState(() => resolveTheme(readThemeOverride(), getSystemTheme()));
 
   const currentNumber = schedule.episodeNumber;
   const activeNumber = selectedEpisode ?? currentNumber;
@@ -134,7 +134,7 @@ export default function App() {
 
     const syncTheme = () => {
       const saved = readThemeOverride();
-      const nextTheme = saved || getSystemTheme();
+      const nextTheme = resolveTheme(saved, getSystemTheme());
       setThemeOverride(saved);
       setTheme(nextTheme);
       applyTheme(nextTheme, saved);
@@ -142,7 +142,7 @@ export default function App() {
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onStorage = event => {
-      if (event.key === THEME_KEY || event.key === null) syncTheme();
+      if (event.key === THEME_STORAGE_KEY || event.key === null) syncTheme();
     };
 
     media.addEventListener("change", syncTheme);
@@ -155,13 +155,13 @@ export default function App() {
   }, [theme, themeOverride]);
 
   function toggleTheme() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    const systemTheme = getSystemTheme();
-    const nextOverride = nextTheme === systemTheme ? null : nextTheme;
+    const next = toggleThemeState(theme, getSystemTheme());
+    const nextTheme = next.theme;
+    const nextOverride = next.override;
 
     try {
-      if (nextOverride) window.localStorage.setItem(THEME_KEY, nextOverride);
-      else window.localStorage.removeItem(THEME_KEY);
+      if (nextOverride) window.localStorage.setItem(THEME_STORAGE_KEY, nextOverride);
+      else window.localStorage.removeItem(THEME_STORAGE_KEY);
     } catch {
       // The selected theme still applies for this visit when storage is blocked.
     }
@@ -448,27 +448,24 @@ export default function App() {
                   <button className="text-action" type="button" onClick={loadArchive}>Try again</button>
                 </div>
               ) : filteredEpisodes.length > 0 ? (
-                <div className="episode-list">
+                <ol className="episode-list">
                   {filteredEpisodes.map(item => (
-                    <button
-                      key={item.episodeNumber}
-                      type="button"
-                      className={
-                        "episode-row" +
-                        (item.episodeNumber === activeNumber ? " is-selected" : "")
-                      }
-                      onClick={() => chooseEpisode(item.episodeNumber)}
-                    >
-                      <span className="episode-row-number">EP{padEpisode(item.episodeNumber)}</span>
-                      <span className="episode-row-date">{formatDate(item.airDate)}</span>
-                      {item.episodeNumber === currentNumber ? (
-                        <span className="latest-tag">Latest</span>
-                      ) : (
+                    <li key={item.episodeNumber}>
+                      <button
+                        type="button"
+                        className={
+                          "episode-row" +
+                          (item.episodeNumber === activeNumber ? " is-selected" : "")
+                        }
+                        onClick={() => chooseEpisode(item.episodeNumber)}
+                      >
+                        <span className="episode-row-number">EP{padEpisode(item.episodeNumber)}</span>
+                        <span className="episode-row-date">{formatDate(item.airDate)}</span>
                         <ArrowIcon />
-                      )}
-                    </button>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ol>
               ) : (
                 <p className="archive-message">No episodes match that search.</p>
               )}
