@@ -269,7 +269,7 @@ export default function App() {
                 onClick={verifyAndWatch}
                 disabled={!activeReady || checking}
               >
-                <span>{checking ? "Checking…" : "Watch episode"}</span>
+                <span>{checking ? "Checking…" : isCurrent ? "Watch episode" : "Watch EP" + episodeLabel}</span>
                 <ExternalIcon />
               </button>
 
@@ -291,7 +291,7 @@ export default function App() {
           </div>
 
           <div className="episode-status" role="status" aria-live="polite">
-            <span className={"status-dot" + (unavailable ? " is-error" : "")} />
+            <span className={"status-dot" + (unavailable ? " is-error" : activeReady ? " is-ready" : "")} />
             <p>{episodeStatus}</p>
           </div>
 
@@ -317,7 +317,7 @@ export default function App() {
               aria-expanded={archiveOpen}
               aria-controls="episode-archive"
             >
-              {archiveOpen ? "Close list" : "Browse all episodes"}
+              {archiveOpen ? "Close list" : "Browse earlier episodes"}
               <span>{archiveLoading ? "—" : archiveEpisodes.length}</span>
               <ArrowIcon />
             </button>
