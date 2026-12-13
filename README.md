@@ -2,7 +2,7 @@
 
 A simple personal redirect page for the latest **Bigg Boss Season 20** episode.
 
-The app reads the episode air-date list from [TheTVDB](https://www.thetvdb.com/series/bigg-boss/seasons/official/20). It selects the scheduled episode using the **Asia/Kolkata** timezone. The selected air date changes at **10:45 PM IST**.
+The app reads the episode air-date list from [TheTVDB](https://www.thetvdb.com/series/bigg-boss/seasons/official/20). It selects the episode scheduled for the current calendar date in the **Asia/Kolkata** timezone.
 
 The app does not check whether PlayDrive has uploaded the episode. It builds the PlayDrive URL from the scheduled episode number. It redirects only when the user presses **WATCH EPISODE**.
 
@@ -24,8 +24,8 @@ The included \`render.yaml\` defines the free Node.js web service. The service u
 
 ## Behaviour
 
-- Before 10:45 PM IST, select the previous calendar date's scheduled episode.
-- At and after 10:45 PM IST, select the current date's scheduled episode.
+- Select the current calendar date's scheduled episode at all times.
+- Change the selected date at midnight in the Asia/Kolkata timezone.
 - Load the selected episode number from TheTVDB season guide.
 - Do not check PlayDrive upload status or page metadata.
 - Do not redirect when the page loads.
