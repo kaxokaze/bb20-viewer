@@ -11,6 +11,7 @@ const MONTHS = "January February March April May June July August September Octo
 const GUIDE_CACHE_MS = 15 * 60 * 1000;
 const STATUS_CACHE_MS = 30 * 1000;
 const FETCH_TIMEOUT_MS = 9000;
+const PLAYDRIVE_TIMEOUT_MS = 10000;
 
 function timeZoneParts(date) {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -85,6 +86,79 @@ export function buildPlayDriveUrl(number) {
     throw new RangeError("Invalid episode number");
   }
   return PLAYDRIVE_PREFIX + number;
+}
+
+export function parsePlayDriveEpisodeNumber(html) {
+  if (typeof html !== "string" || !html.trim()) return null;
+
+  const sources = [];
+  for (const match of html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)) {
+    sources.push(match[1]);
+  }
+  for (const match of html.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/gi)) {
+    sources.push(match[1]);
+  }
+  for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/(?:property|name)\s*=\s*["'](?:og:title|twitter:title)["']/i.test(tag)) continue;
+    const content = tag.match(/\bcontent\s*=\s*(["'])(.*?)\1/i);
+    if (content) sources.push(content[2]);
+  }
+
+  const numbers = new Set();
+  for (const source of sources) {
+    const text = plainText(source);
+    const match = text.match(/\bS20E(\d{1,3})\b/i) || text.match(/\bEpisode\s+#?(\d{1,3})\b/i);
+    if (match) numbers.add(Number(match[1]));
+  }
+  return numbers.size === 1 ? [...numbers][0] : null;
+}
+
+export async function checkPlayDriveEpisode({
+  fetchImpl = globalThis.fetch,
+  episodeNumber,
+  targetUrl = buildPlayDriveUrl(episodeNumber)
+} = {}) {
+  const expectedUrl = buildPlayDriveUrl(episodeNumber);
+  if (targetUrl !== expectedUrl) {
+    return { available: false, reason: "target-mismatch" };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), PLAYDRIVE_TIMEOUT_MS);
+
+  try {
+    const response = await fetchImpl(expectedUrl, {
+      method: "GET",
+      redirect: "follow",
+      headers: {
+        accept: "text/html,application/xhtml+xml",
+        "user-agent": "BB20Viewer/1.0"
+      },
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      return { available: false, reason: "http-error" };
+    }
+
+    const finalUrl = new URL(response.url || expectedUrl);
+    const requestedUrl = new URL(expectedUrl);
+    if (finalUrl.origin !== requestedUrl.origin || finalUrl.pathname !== requestedUrl.pathname) {
+      return { available: false, reason: "redirected-to-different-episode" };
+    }
+
+    const pageEpisodeNumber = parsePlayDriveEpisodeNumber(await response.text());
+    if (pageEpisodeNumber !== episodeNumber) {
+      return { available: false, reason: "episode-not-confirmed" };
+    }
+
+    return { available: true, episodeNumber, targetUrl: expectedUrl };
+  } catch {
+    return { available: false, reason: "verification-failed" };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function fetchEpisodeGuide(fetchImpl) {
@@ -190,11 +264,48 @@ export function createStatusService({
       episodeNumber,
       targetUrl: buildPlayDriveUrl(episodeNumber),
       uploadChecked: false,
-      message: "Episode selected from its scheduled air date. Press WATCH EPISODE when you are ready."
+      message: "Episode selected from its scheduled air date. Press WATCH EPISODE to check availability."
     });
   }
 
-  return { getStatus };
+  async function verifyCurrentEpisode() {
+    const status = await getStatus();
+    if (status.state !== "ready" || !status.episodeNumber || !status.targetUrl) {
+      return {
+        state: "unknown",
+        available: false,
+        episodeNumber: status.episodeNumber || null,
+        targetUrl: null,
+        message: status.message || "The scheduled episode is not listed right now."
+      };
+    }
+
+    const check = await checkPlayDriveEpisode({
+      fetchImpl,
+      episodeNumber: status.episodeNumber,
+      targetUrl: status.targetUrl
+    });
+
+    if (!check.available) {
+      return {
+        state: "unavailable",
+        available: false,
+        episodeNumber: status.episodeNumber,
+        targetUrl: null,
+        message: "EP" + String(status.episodeNumber).padStart(3, "0") + " is not available right now. Please try again later."
+      };
+    }
+
+    return {
+      state: "ready",
+      available: true,
+      episodeNumber: status.episodeNumber,
+      targetUrl: status.targetUrl,
+      message: "EP" + String(status.episodeNumber).padStart(3, "0") + " is available. Opening episode."
+    };
+  }
+
+  return { getStatus, verifyCurrentEpisode };
 }
 
 const PUBLIC_ROOT = new URL("./public/", import.meta.url);
@@ -211,9 +322,38 @@ function send(res, code, type, body, extra = {}) {
   res.end(body);
 }
 
+function unavailablePage(episodeNumber, message) {
+  const episode = Number.isInteger(episodeNumber) ? "EP" + String(episodeNumber).padStart(3, "0") : "EPISODE";
+  const safeMessage = message || episode + " is not available right now. Please try again later.";
+  return "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Episode unavailable · BB20</title><body style=\"margin:0;background:#0c0d10;color:#f5f3ef;font:16px system-ui;display:grid;min-height:100vh;place-items:center\"><main style=\"max-width:520px;padding:32px;text-align:center\"><p style=\"color:#c7a66b\">BIGG BOSS 20</p><h1>Episode not available right now</h1><p>" + safeMessage + "</p><a style=\"color:#f5f3ef\" href=\"/\">Go back</a></main></body></html>";
+}
+
 export function createAppServer({ statusService = createStatusService() } = {}) {
   return createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
+
+    if (url.pathname === "/api/watch" && req.method === "POST") {
+      try {
+        const result = await statusService.verifyCurrentEpisode();
+        return send(
+          res,
+          result.available ? 200 : 409,
+          "application/json; charset=utf-8",
+          JSON.stringify(result)
+        );
+      } catch {
+        return send(
+          res,
+          503,
+          "application/json; charset=utf-8",
+          JSON.stringify({
+            state: "unavailable",
+            available: false,
+            message: "We could not verify the episode right now. Please try again."
+          })
+        );
+      }
+    }
 
     if (req.method !== "GET") {
       return send(
@@ -221,7 +361,7 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
         405,
         "application/json; charset=utf-8",
         JSON.stringify({ error: "Method not allowed" }),
-        { allow: "GET" }
+        { allow: "GET, POST" }
       );
     }
 
@@ -267,32 +407,28 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
 
     if (url.pathname === "/go") {
       try {
-        const status = await statusService.getStatus();
-
-        if (status.state === "ready" && status.targetUrl) {
+        const result = await statusService.verifyCurrentEpisode();
+        if (result.available && result.targetUrl) {
           return send(
             res,
             302,
             "text/plain; charset=utf-8",
-            "Opening the selected episode.",
-            { location: status.targetUrl }
+            "Opening the verified episode.",
+            { location: result.targetUrl }
           );
         }
-
         return send(
           res,
-          503,
+          409,
           "text/html; charset=utf-8",
-          "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Episode not listed · BB20</title><body style=\"margin:0;background:#0c0d10;color:#f5f3ef;font:16px system-ui;display:grid;min-height:100vh;place-items:center\"><main style=\"max-width:520px;padding:32px;text-align:center\"><p style=\"color:#c7a66b\">BIGG BOSS 20</p><h1>Episode not listed yet</h1><p>" +
-            (status.message || "We cannot load the episode schedule right now.") +
-            "</p><a style=\"color:#f5f3ef\" href=\"/\">Go back</a></main></body></html>"
+          unavailablePage(result.episodeNumber, result.message)
         );
       } catch {
         return send(
           res,
           503,
-          "text/plain; charset=utf-8",
-          "We cannot load the episode schedule right now. Please try again."
+          "text/html; charset=utf-8",
+          unavailablePage(null, "We could not verify the episode right now. Please try again.")
         );
       }
     }
