@@ -372,7 +372,7 @@ export default function App() {
       {startMenuOpen && (
         <>
           <button className="menu-dismiss" type="button" aria-label="Close Start menu" onClick={() => setStartMenuOpen(false)} />
-          <section className="start-menu" aria-label="Start menu">
+          <section id="start-menu" className="start-menu" aria-label="Start menu">
             <div className="start-menu-header">
               <span className="start-menu-avatar"><MonitorIcon /></span>
               <div>
