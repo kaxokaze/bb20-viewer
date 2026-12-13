@@ -139,7 +139,7 @@ test("Watch verification rejects scheduled EP99 while PlayDrive still serves EP9
   assert.equal(afterClick.available, false);
   assert.equal(afterClick.episodeNumber, 99);
   assert.match(afterClick.message, /EP099 is not available right now/);
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
 });
 
 async function withServer(statusService, callback) {
