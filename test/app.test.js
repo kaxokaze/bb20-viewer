@@ -19,13 +19,11 @@ function response(url, html, status = 200) {
   return { ok: status >= 200 && status < 300, status, url, text: async () => html };
 }
 
-test("date changes at exactly 10:45 PM in Asia/Kolkata", () => {
-  assert.equal(getTargetAirDate(new Date("2026-12-13T17:14:59.000Z")), "2026-12-12");
+test("target air date always uses the current calendar date in Asia/Kolkata", () => {
+  assert.equal(getTargetAirDate(new Date("2026-12-13T00:30:00.000Z")), "2026-12-13");
+  assert.equal(getTargetAirDate(new Date("2026-12-13T17:14:59.000Z")), "2026-12-13");
   assert.equal(getTargetAirDate(new Date("2026-12-13T17:15:00.000Z")), "2026-12-13");
-});
-
-test("before the switch, including early morning, uses the previous air date", () => {
-  assert.equal(getTargetAirDate(new Date("2026-12-13T00:30:00.000Z")), "2026-12-12");
+  assert.equal(getTargetAirDate(new Date("2026-12-13T20:00:00.000Z")), "2026-12-14");
 });
 
 test("episode guide parser maps air dates to episode numbers", () => {
@@ -72,7 +70,7 @@ test("status selects the scheduled episode even when PlayDrive is unavailable", 
   assert.equal(calls, 1);
 });
 
-test("before 10:45 PM the prior air-date episode remains selected", async () => {
+test("status selects today's scheduled episode before the old 10:45 PM boundary", async () => {
   const service = createStatusService({
     fetchImpl: async url => response(url, GUIDE),
     nowProvider: () => new Date("2026-12-13T17:14:59.000Z"),
@@ -80,11 +78,11 @@ test("before 10:45 PM the prior air-date episode remains selected", async () => 
   });
   const status = await service.getStatus();
   assert.equal(status.state, "ready");
-  assert.equal(status.airDate, "2026-12-12");
-  assert.equal(status.episodeNumber, 98);
+  assert.equal(status.airDate, "2026-12-13");
+  assert.equal(status.episodeNumber, 99);
 });
 
-test("after 10:45 PM the current date episode is selected", async () => {
+test("status also selects today's scheduled episode after 10:45 PM", async () => {
   const service = createStatusService({
     fetchImpl: async url => response(url, GUIDE),
     nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
