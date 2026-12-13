@@ -174,6 +174,10 @@ test("loading the home page does not call availability or redirect", async () =>
     const html = await result.text();
     assert.equal(result.status, 200);
     assert.match(html, /CHECK &amp; WATCH EP|CHECK & WATCH EP|WATCH EPISODE/);
+    assert.match(html, /#000000/);
+    assert.match(html, /#6D001A/);
+    assert.match(html, /#FFFFFF/);
+    assert.match(html, /vertical-label/);
     assert.match(html, /checkStatus\(\)/);
     assert.match(html, /fetch\("\/api\/watch"/);
     assert.doesNotMatch(html, /window\.location\.assign\("\/go"/);
