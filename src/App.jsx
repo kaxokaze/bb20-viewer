@@ -2,6 +2,33 @@ import React, { useEffect, useMemo, useState } from "react";
 import "./styles.css";
 
 const GUIDE_URL = "https://www.thetvdb.com/series/bigg-boss/seasons/official/20";
+const THEME_KEY = "bb20-theme";
+
+function getSystemTheme() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function readThemeOverride() {
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY);
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme, override) {
+  const root = document.documentElement;
+
+  if (override) root.dataset.theme = override;
+  else delete root.dataset.theme;
+
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  if (schemeMeta) schemeMeta.content = override || "light dark";
+  if (themeMeta) themeMeta.content = theme === "dark" ? "#151316" : "#fbfaf8";
+}
 
 function padEpisode(value) {
   return Number.isInteger(value) ? String(value).padStart(3, "0") : "—";
@@ -35,6 +62,19 @@ function ExternalIcon() {
   );
 }
 
+function ThemeIcon({ theme }) {
+  return theme === "dark" ? (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="3.2" />
+      <path d="M10 1.7v2M10 16.3v2M1.7 10h2M16.3 10h2M4.1 4.1l1.4 1.4m9 9 1.4 1.4m0-11.8-1.4 1.4m-9 9-1.4 1.4" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M16.8 12.3A7.2 7.2 0 0 1 7.7 3.2a7.2 7.2 0 1 0 9.1 9.1Z" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [schedule, setSchedule] = useState({
     state: "loading",
@@ -51,6 +91,8 @@ export default function App() {
   const [scheduleLoading, setScheduleLoading] = useState(true);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveSearch, setArchiveSearch] = useState("");
+  const [themeOverride, setThemeOverride] = useState(readThemeOverride);
+  const [theme, setTheme] = useState(() => readThemeOverride() || getSystemTheme());
 
   const currentNumber = schedule.episodeNumber;
   const activeNumber = selectedEpisode ?? currentNumber;
@@ -86,6 +128,48 @@ export default function App() {
     refreshSchedule();
     loadArchive();
   }, []);
+
+  useEffect(() => {
+    applyTheme(theme, themeOverride);
+
+    const syncTheme = () => {
+      const saved = readThemeOverride();
+      const nextTheme = saved || getSystemTheme();
+      setThemeOverride(saved);
+      setTheme(nextTheme);
+      applyTheme(nextTheme, saved);
+    };
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onStorage = event => {
+      if (event.key === THEME_KEY || event.key === null) syncTheme();
+    };
+
+    media.addEventListener("change", syncTheme);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      media.removeEventListener("change", syncTheme);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [theme, themeOverride]);
+
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const systemTheme = getSystemTheme();
+    const nextOverride = nextTheme === systemTheme ? null : nextTheme;
+
+    try {
+      if (nextOverride) window.localStorage.setItem(THEME_KEY, nextOverride);
+      else window.localStorage.removeItem(THEME_KEY);
+    } catch {
+      // The selected theme still applies for this visit when storage is blocked.
+    }
+
+    setThemeOverride(nextOverride);
+    setTheme(nextTheme);
+    applyTheme(nextTheme, nextOverride);
+  }
 
   async function refreshSchedule(resetSelection = false) {
     setScheduleLoading(true);
@@ -230,18 +314,31 @@ export default function App() {
             <span className="wordmark-sub">VIEWER</span>
           </a>
 
-          <button
-            className="archive-nav"
-            type="button"
-            onClick={toggleArchive}
-            aria-expanded={archiveOpen}
-            aria-controls="episode-archive"
-          >
-            <span>Episodes</span>
-            <span className="archive-nav-count">
-              {archiveLoading ? "—" : archiveEpisodes.length}
-            </span>
-          </button>
+          <div className="header-actions">
+            <button
+              className="theme-toggle"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            >
+              <ThemeIcon theme={theme} />
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
+
+            <button
+              className="archive-nav"
+              type="button"
+              onClick={toggleArchive}
+              aria-expanded={archiveOpen}
+              aria-controls="archive-content"
+            >
+              <span>Episodes</span>
+              <span className="archive-nav-count">
+                {archiveLoading ? "—" : archiveEpisodes.length}
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -315,7 +412,7 @@ export default function App() {
               type="button"
               onClick={toggleArchive}
               aria-expanded={archiveOpen}
-              aria-controls="episode-archive"
+              aria-controls="archive-content"
             >
               {archiveOpen ? "Close list" : "Browse earlier episodes"}
               <span>{archiveLoading ? "—" : archiveEpisodes.length}</span>
@@ -323,8 +420,7 @@ export default function App() {
             </button>
           </div>
 
-          {archiveOpen && (
-            <div className="archive-content" id="archive-content">
+          <div className="archive-content" id="archive-content" hidden={!archiveOpen}>
               <div className="archive-tools">
                 <label className="archive-search">
                   <span className="sr-only">Search by episode or date</span>
@@ -339,7 +435,7 @@ export default function App() {
                     placeholder="Search episodes…"
                   />
                 </label>
-                <span className="archive-total">
+                <span className="archive-total" aria-live="polite">
                   {archiveLoading ? "Loading…" : archiveError ? "Unavailable" : filteredEpisodes.length + " shown"}
                 </span>
               </div>
@@ -378,8 +474,7 @@ export default function App() {
               )}
 
               <p className="archive-footnote">Episodes are listed in order, starting with EP001.</p>
-            </div>
-          )}
+          </div>
         </section>
       </main>
 
