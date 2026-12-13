@@ -3,6 +3,7 @@ services:
     name: bb20-viewer
     runtime: node
     plan: free
+    region: singapore
     branch: main
     buildCommand: npm install
     startCommand: npm start
