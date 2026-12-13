@@ -10,16 +10,15 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "start": "node server.js",
+    "start": "npm run build && node server.js",
     "pretest": "npm run build",
     "test": "node --test"
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
+    "react-dom": "19.3.1",
     "@vitejs/plugin-react": "6.3.1",
     "vite": "8.4.2"
-  }
+  },
+  "devDependencies": {}
 }
