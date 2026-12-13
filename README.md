@@ -4,7 +4,7 @@ A simple personal redirect page for the latest **Bigg Boss Season 20** episode.
 
 The app reads the episode air-date list from [TheTVDB](https://www.thetvdb.com/series/bigg-boss/seasons/official/20). It selects the episode scheduled for the current calendar date in the **Asia/Kolkata** timezone.
 
-The app does not check whether PlayDrive has uploaded the episode. It builds the PlayDrive URL from the scheduled episode number. It redirects only when the user presses **WATCH EPISODE**.
+The app does not check PlayDrive when the page loads. When the user presses **WATCH EPISODE**, it checks the exact destination URL and confirms the page belongs to the scheduled episode. It redirects only when the requested episode is confirmed. If PlayDrive redirects to an older episode or the episode identity cannot be confirmed, the site shows that the episode is not available right now.
 
 ## Run locally
 
@@ -27,11 +27,15 @@ The included \`render.yaml\` defines the free Node.js web service. The service u
 - Select the current calendar date's scheduled episode at all times.
 - Change the selected date at midnight in the Asia/Kolkata timezone.
 - Load the selected episode number from TheTVDB season guide.
-- Do not check PlayDrive upload status or page metadata.
-- Do not redirect when the page loads.
-- Redirect only after the user presses **WATCH EPISODE**.
+- Do not check PlayDrive when the page loads.
+- When **WATCH EPISODE** is pressed, check the exact scheduled episode URL.
+- Follow redirects during the check and reject the result if PlayDrive sends the request to a different episode.
+- Confirm the returned page title or heading identifies the requested Season 20 episode.
+- Redirect only after the exact episode is confirmed.
+- If the episode is missing, the page redirects to an older episode, or its identity cannot be confirmed, show an unavailable message and do not redirect.
 - Do not fall back to yesterday if the selected date has no episode entry.
 - If the schedule cannot be read, keep the Watch button disabled and show a retry option.
+- The user can press **WATCH EPISODE** again to repeat the availability check.
 
 ## Destination note
 
@@ -39,4 +43,4 @@ PlayDrive showed an \`Embed domain only\` restriction during a normal browser te
 
 ## Tests
 
-The test suite covers the IST switch boundary, date-to-episode parsing, malformed and conflicting schedule data, selecting an episode when PlayDrive is not checked, no previous-episode fallback, explicit redirects, no redirect on page load, HTTP health checks, and failure handling.
+The test suite covers the IST switch boundary, date-to-episode parsing, malformed and conflicting schedule data, selecting an episode without checking PlayDrive on page load, exact PlayDrive episode verification, rejecting redirects to older episodes, no previous-episode fallback, explicit redirects, no redirect on page load, HTTP health checks, and failure handling.
