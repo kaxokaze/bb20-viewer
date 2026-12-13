@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./styles.css";
 
 const GUIDE_URL = "https://www.thetvdb.com/series/bigg-boss/seasons/official/20";
@@ -10,52 +10,77 @@ const THEME_KEY = "bb20-theme-mode";
 function formatDate(value) {
   if (!value) return "Date unavailable";
   const [year, month, day] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-IN", { day:"numeric", month:"long", year:"numeric", timeZone:"Asia/Kolkata" })
-    .format(new Date(Date.UTC(year, month - 1, day, 12)));
+  return new Intl.DateTimeFormat("en-IN", {
+    day:"numeric", month:"long", year:"numeric", timeZone:"Asia/Kolkata"
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
 
-function AppleSpinner({size = 24, inverse = false}) {
+function padEpisode(value) {
+  return Number.isInteger(value) ? String(value).padStart(3,"0") : "—";
+}
+
+function AppleSpinner({size = 22, inverse = false}) {
   return <span className={"apple-spinner" + (inverse ? " apple-spinner-inverse" : "")} style={{width:size,height:size}} aria-hidden="true">
     <span className="spinner-fallback" />
     <dotlottie-wc src={LOTTIE_URL} autoplay loop />
   </span>;
 }
 
-function RefreshIcon() {
-  return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7.5A6.5 6.5 0 0 0 4.6 5.2L3.2 7M3.2 7V3.8M3.2 7h3.2M4 12.5a6.5 6.5 0 0 0 11.4 2.3l1.4-1.8M16.8 13v3.2M16.8 13h-3.2"/></svg>;
-}
-
-function ThemeIcon({mode}) {
-  if (mode === "light") return <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 1.7v2M10 16.3v2M1.7 10h2M16.3 10h2M4.1 4.1l1.4 1.4m9 9 1.4 1.4m0-11.8-1.4 1.4m-9 9-1.4 1.4"/></svg>;
-  if (mode === "dark") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.3A7.2 7.2 0 0 1 7.7 3.2a7.2 7.2 0 1 0 9.1 9.1Z"/></svg>;
-  return <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.4" y="3" width="15.2" height="11" rx="1.7"/><path d="M7.3 17h5.4M10 14v3"/></svg>;
-}
-
-function SocialIcon({type}) {
-  if (type === "instagram") return <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4.5"/><circle cx="10" cy="10" r="3.4"/><circle cx="14.7" cy="5.5" r=".8" fill="currentColor" stroke="none"/></svg>;
-  if (type === "github") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.7a8.3 8.3 0 0 0-2.63 16.17c.42.08.57-.18.57-.4v-1.55c-2.32.5-2.81-.98-2.81-.98-.38-.96-.93-1.22-.93-1.22-.76-.52.06-.51.06-.51.84.06 1.28.86 1.28.86.75 1.28 1.96.91 2.44.7.08-.54.3-.91.53-1.12-1.85-.21-3.8-.92-3.8-4.1 0-.9.32-1.64.86-2.22-.09-.21-.37-1.06.08-2.2 0 0 .7-.22 2.28.85a7.9 7.9 0 0 1 4.15 0c1.58-1.07 2.28-.85 2.28-.85.45 1.14.17 1.99.08 2.2.54.58.86 1.32.86 2.22 0 3.19-1.96 3.89-3.82 4.1.3.26.57.76.57 1.53v2.29c0 .22.15.48.58.4A8.3 8.3 0 0 0 10 1.7Z"/></svg>;
+function Icon({name}) {
+  if (name === "sun") return <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.25"/><path d="M10 1.7v2M10 16.3v2M1.7 10h2M16.3 10h2M4.1 4.1l1.4 1.4m9 9 1.4 1.4m0-11.8-1.4 1.4m-9 9-1.4 1.4"/></svg>;
+  if (name === "moon") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.3A7.2 7.2 0 0 1 7.7 3.2a7.2 7.2 0 1 0 9.1 9.1Z"/></svg>;
+  if (name === "system") return <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.4" y="3" width="15.2" height="11" rx="1.7"/><path d="M7.3 17h5.4M10 14v3"/></svg>;
+  if (name === "refresh") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7.5A6.5 6.5 0 0 0 4.6 5.2L3.2 7M3.2 7V3.8M3.2 7h3.2M4 12.5a6.5 6.5 0 0 0 11.4 2.3l1.4-1.8M16.8 13v3.2M16.8 13h-3.2"/></svg>;
+  if (name === "search") return <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.7"/><path d="m13 13 4.2 4.2"/></svg>;
+  if (name === "close") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>;
+  if (name === "instagram") return <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4.5"/><circle cx="10" cy="10" r="3.4"/><circle cx="14.7" cy="5.5" r=".8" fill="currentColor" stroke="none"/></svg>;
+  if (name === "github") return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.7a8.3 8.3 0 0 0-2.63 16.17c.42.08.57-.18.57-.4v-1.55c-2.32.5-2.81-.98-2.81-.98-.38-.96-.93-1.22-.93-1.22-.76-.52.06-.51.06-.51.84.06 1.28.86 1.28.86.75 1.28 1.96.91 2.44.7.08-.54.3-.91.53-1.12-1.85-.21-3.8-.92-3.8-4.1 0-.9.32-1.64.86-2.22-.09-.21-.37-1.06.08-2.2 0 0 .7-.22 2.28.85a7.9 7.9 0 0 1 4.15 0c1.58-1.07 2.28-.85 2.28-.85.45 1.14.17 1.99.08 2.2.54.58.86 1.32.86 2.22 0 3.19-1.96 3.89-3.82 4.1.3.26.57.76.57 1.53v2.29c0 .22.15.48.58.4A8.3 8.3 0 0 0 10 1.7Z"/></svg>;
   return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 4 12"/></svg>;
 }
 
 export default function App() {
-  const [episode,setEpisode] = useState({state:"loading",airDate:null,episodeNumber:null,targetUrl:null,message:"Reading today's schedule."});
+  const [schedule,setSchedule] = useState({state:"loading",airDate:null,episodeNumber:null,message:"Loading the schedule."});
+  const [episodes,setEpisodes] = useState([]);
+  const [archiveLoading,setArchiveLoading] = useState(true);
+  const [archiveError,setArchiveError] = useState("");
+  const [selectedEpisode,setSelectedEpisode] = useState(null);
   const [watchResult,setWatchResult] = useState(null);
-  const [checkingAvailability,setCheckingAvailability] = useState(false);
-  const [loadingSchedule,setLoadingSchedule] = useState(true);
+  const [checking,setChecking] = useState(false);
+  const [scheduleLoading,setScheduleLoading] = useState(true);
+  const [archiveOpen,setArchiveOpen] = useState(false);
+  const [archiveSearch,setArchiveSearch] = useState("");
   const [themeMode,setThemeMode] = useState(() => {
     try {
       const saved = window.localStorage.getItem(THEME_KEY);
       return ["system","light","dark"].includes(saved) ? saved : "system";
     } catch { return "system"; }
   });
-  const [activeLink,setActiveLink] = useState("");
 
-  const number = Number.isInteger(episode.episodeNumber) ? String(episode.episodeNumber).padStart(3,"0") : "—";
-  const date = formatDate(episode.airDate);
-  const ready = episode.state === "ready" && Number.isInteger(episode.episodeNumber);
-  const unavailable = watchResult?.state === "unavailable";
+  const currentNumber = schedule.episodeNumber;
+  const activeNumber = selectedEpisode ?? currentNumber;
+  const activeEpisode = episodes.find(item => item.episodeNumber === activeNumber);
+  const activeDate = activeEpisode?.airDate || (activeNumber === currentNumber ? schedule.airDate : null);
+  const isCurrent = Number.isInteger(activeNumber) && activeNumber === currentNumber;
+  const activeReady = Number.isInteger(activeNumber) && Boolean(activeDate);
+  const episodeLabel = padEpisode(activeNumber);
+  const filteredEpisodes = useMemo(() => {
+    const query = archiveSearch.trim().toLowerCase();
+    if (!query) return episodes;
+    return episodes.filter(item => {
+      const number = padEpisode(item.episodeNumber).toLowerCase();
+      const date = formatDate(item.airDate).toLowerCase();
+      const shortDate = item.airDate.toLowerCase();
+      return number.includes(query.replace(/^ep/i,"")) ||
+        ("episode " + number).includes(query) ||
+        date.includes(query) ||
+        shortDate.includes(query);
+    });
+  },[episodes,archiveSearch]);
 
-  useEffect(() => { refreshSchedule(); }, []);
+  useEffect(() => {
+    refreshSchedule();
+    loadArchive();
+  },[]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -63,7 +88,7 @@ export default function App() {
       const activeTheme = themeMode === "system" ? (media.matches ? "dark" : "light") : themeMode;
       document.documentElement.dataset.theme = activeTheme;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content",activeTheme === "dark" ? "#101014" : "#6D001A");
+      if (meta) meta.setAttribute("content",activeTheme === "dark" ? "#111013" : "#F7F5F6");
     };
     applyTheme();
     media.addEventListener?.("change",applyTheme);
@@ -71,61 +96,126 @@ export default function App() {
     return () => media.removeEventListener?.("change",applyTheme);
   },[themeMode]);
 
-  function showLinkFeedback(name) {
-    setActiveLink(name);
-    window.setTimeout(() => setActiveLink(current => current === name ? "" : current),650);
-  }
+  useEffect(() => {
+    if (!archiveOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = event => {
+      if (event.key === "Escape") setArchiveOpen(false);
+    };
+    window.addEventListener("keydown",onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown",onKeyDown);
+    };
+  },[archiveOpen]);
 
   async function refreshSchedule() {
-    setLoadingSchedule(true);
+    setScheduleLoading(true);
     setWatchResult(null);
     try {
       const response = await fetch("/api/status",{cache:"no-store",headers:{accept:"application/json"}});
       if (!response.ok) throw new Error("Schedule request failed");
       const data = await response.json();
-      setEpisode({
+      setSchedule({
         state:data.state === "ready" && Number.isInteger(data.episodeNumber) ? "ready" : "unknown",
         airDate:data.airDate || null,
         episodeNumber:Number.isInteger(data.episodeNumber) ? data.episodeNumber : null,
-        targetUrl:data.targetUrl || null,
-        message:data.message || "We cannot load the episode schedule right now."
+        message:data.message || "The episode schedule is not available right now."
       });
+      if (Number.isInteger(data.episodeNumber)) {
+        setSelectedEpisode(current => current === null ? data.episodeNumber : current);
+      }
     } catch {
-      setEpisode({state:"unknown",airDate:null,episodeNumber:null,targetUrl:null,message:"We cannot load the episode schedule right now. Please try again."});
-    } finally { setLoadingSchedule(false); }
+      setSchedule({state:"unknown",airDate:null,episodeNumber:null,message:"We could not load the schedule. Please try again."});
+    } finally {
+      setScheduleLoading(false);
+    }
+  }
+
+  async function loadArchive() {
+    setArchiveLoading(true);
+    setArchiveError("");
+    try {
+      const response = await fetch("/api/episodes",{cache:"no-store",headers:{accept:"application/json"}});
+      if (!response.ok) throw new Error("Archive request failed");
+      const data = await response.json();
+      if (!Array.isArray(data.episodes) || data.episodes.length === 0) throw new Error("No episodes found");
+      setEpisodes(data.episodes.slice().sort((a,b) => a.episodeNumber - b.episodeNumber));
+    } catch {
+      setArchiveError("We could not load the episode archive. Try again.");
+    } finally {
+      setArchiveLoading(false);
+    }
+  }
+
+  function chooseEpisode(number) {
+    setSelectedEpisode(number);
+    setWatchResult(null);
+    setArchiveOpen(false);
   }
 
   async function verifyAndWatch() {
-    if (checkingAvailability || loadingSchedule || !ready) return;
-    setCheckingAvailability(true);
+    if (checking || !activeReady) return;
+    setChecking(true);
     setWatchResult(null);
     try {
-      const response = await fetch("/api/watch",{method:"POST",cache:"no-store",headers:{accept:"application/json"}});
+      const response = await fetch("/api/watch",{
+        method:"POST",
+        cache:"no-store",
+        headers:{"content-type":"application/json",accept:"application/json"},
+        body:JSON.stringify({episodeNumber:activeNumber})
+      });
       const result = await response.json();
-      if (response.ok && result.available === true && result.targetUrl) {
-        setWatchResult({state:"available",message:result.message || "The exact episode is confirmed. Opening now."});
+      if (response.ok && result.available === true && result.episodeNumber === activeNumber && result.targetUrl) {
+        setWatchResult({state:"available",message:result.message || "Episode confirmed. Opening now."});
         window.location.assign(result.targetUrl);
         return;
       }
-      setWatchResult({state:"unavailable",message:result.message || "EP" + number + " is not available right now. Please try again later."});
+      setWatchResult({
+        state:"unavailable",
+        message:result.message || "EP" + episodeLabel + " is not available right now. Please try again."
+      });
     } catch {
-      setWatchResult({state:"unavailable",message:"We could not verify EP" + number + " right now. Please try again."});
-    } finally { setCheckingAvailability(false); }
+      setWatchResult({state:"unavailable",message:"We could not verify EP" + episodeLabel + ". Please try again."});
+    } finally {
+      setChecking(false);
+    }
   }
 
-  const statusTitle = loadingSchedule ? "Checking today's schedule" :
-    checkingAvailability ? "Verifying episode" :
-    unavailable ? "Episode not available" :
-    ready ? "Episode scheduled" : "Schedule unavailable";
-  const statusText = loadingSchedule ? "Finding the scheduled episode for India." :
-    checkingAvailability ? "Checking that the destination contains EP" + number + "." :
-    unavailable ? watchResult.message :
-    ready ? "Listed for " + date + ". We check the destination only when you press Watch." :
-    episode.message;
-  const watchLabel = loadingSchedule ? "Loading episode" :
-    checkingAvailability ? "Verifying EP" + number :
-    !ready ? "Episode not listed" :
-    unavailable ? "Try again · EP" + number : "Watch episode " + number;
+  const unavailable = watchResult?.state === "unavailable";
+  const statusTitle = scheduleLoading && !activeEpisode
+    ? "Loading season schedule"
+    : checking
+      ? "Verifying EP" + episodeLabel
+      : unavailable
+        ? "Episode not available"
+        : isCurrent
+          ? "Today's scheduled episode"
+          : activeReady
+            ? "Selected from the archive"
+            : "Choose an episode";
+  const statusText = checking
+    ? "Checking that the destination contains this exact episode."
+    : unavailable
+      ? watchResult.message
+      : activeReady
+        ? (isCurrent ? "Listed for " : "Originally aired ") + formatDate(activeDate) + ". Availability is checked when you press Watch."
+        : archiveError || schedule.message;
+  const watchLabel = checking
+    ? "Verifying EP" + episodeLabel
+    : activeReady
+      ? "Watch episode " + episodeLabel
+      : "Choose an episode";
+
+  function openArchive() {
+    setArchiveSearch("");
+    setArchiveOpen(true);
+  }
+
+  function linkClickFeedback() {
+    // The destination opens normally; the compact spinner is reserved for real loading work.
+  }
 
   return (
     <div className="site-shell">
@@ -133,14 +223,24 @@ export default function App() {
         <div className="header-inner">
           <a className="brand" href="/" aria-label="BB20 Viewer home">
             <img className="brand-logo" src="/brand-mark.svg" alt="" />
-            <span className="brand-text"><strong>BB20 Viewer</strong><small>Bigg Boss episode guide</small></span>
+            <span className="brand-copy"><strong>BB20 Viewer</strong><small>Bigg Boss · Season 20</small></span>
           </a>
-          <div className="header-tools">
-            <span className="season-chip">SEASON 20</span>
+
+          <div className="header-actions">
+            <span className="season-label">S20 <i /> INDIA</span>
             <div className="theme-control" role="group" aria-label="Colour theme">
-              {["system","light","dark"].map(mode => <button key={mode} className={"theme-option" + (themeMode === mode ? " theme-option-active" : "")} type="button" onClick={() => setThemeMode(mode)} aria-pressed={themeMode === mode} title={mode === "system" ? "Use system theme" : "Use " + mode + " theme"}>
-                <ThemeIcon mode={mode}/><span>{mode === "system" ? "Auto" : mode === "light" ? "Light" : "Dark"}</span>
-              </button>)}
+              {[
+                {mode:"system",label:"Auto",icon:"system"},
+                {mode:"light",label:"Light",icon:"sun"},
+                {mode:"dark",label:"Dark",icon:"moon"}
+              ].map(item => <button
+                key={item.mode}
+                type="button"
+                className={"theme-option" + (themeMode === item.mode ? " is-active" : "")}
+                onClick={() => setThemeMode(item.mode)}
+                aria-pressed={themeMode === item.mode}
+                title={item.label + " theme"}
+              ><Icon name={item.icon}/><span>{item.label}</span></button>)}
             </div>
           </div>
         </div>
@@ -148,71 +248,143 @@ export default function App() {
 
       <main className="main-content">
         <section className="intro">
-          <div className="eyebrow"><span className="eyebrow-line"/><span>BIGG BOSS</span><span className="eyebrow-dot">/</span><span>INDIA</span></div>
+          <p className="eyebrow"><span /> THE SEASON, IN ORDER</p>
           <div className="intro-row">
-            <div><h1>Tonight's episode<span>.</span></h1><p className="intro-copy">The latest episode, selected from the schedule and verified before it opens.</p></div>
-            <div className="intro-season">S20 <span>·</span> 2026</div>
+            <div>
+              <h1>Every episode.<br/><span>One place.</span></h1>
+              <p className="intro-copy">Pick up where you left off, or go back to the very beginning.</p>
+            </div>
+            <button className="archive-open-button" type="button" onClick={openArchive}>
+              <span>Browse episodes</span>
+              <span className="archive-count">{episodes.length || "—"}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </button>
           </div>
         </section>
 
-        <section className="episode-card" aria-label="Latest scheduled episode">
-          <div className="episode-art">
-            <div className="art-topline"><span className="art-logo">BB<span>20</span></span><span className="art-index">DAILY EPISODE <i/> INDIA</span></div>
-            <div className="art-main"><span className="art-kicker">NOW SHOWING</span><strong aria-live="polite" aria-atomic="true">{number}</strong>
-              {loadingSchedule && <div className="art-loading"><AppleSpinner size={26} inverse/><span>Syncing schedule</span></div>}
+        <section className="episode-panel" aria-label="Selected episode">
+          <div className="episode-display">
+            <div className="display-top"><span>BB20</span><span>{isCurrent ? "LATEST" : "ARCHIVE"}</span></div>
+            <div className="display-center">
+              <span>EPISODE</span>
+              <strong aria-live="polite" aria-atomic="true">{episodeLabel}</strong>
             </div>
-            <div className="art-bottom"><span>BIGG BOSS</span><span>SEASON TWENTY</span></div>
-            <div className="art-orbit art-orbit-one" aria-hidden="true"/><div className="art-orbit art-orbit-two" aria-hidden="true"/><div className="art-glow" aria-hidden="true"/>
+            <div className="display-bottom">
+              <span>{activeDate ? formatDate(activeDate).toUpperCase() : "SEASON 20"}</span>
+              <span>INDIA / IST</span>
+            </div>
+            <div className="display-edge" aria-hidden="true"/>
           </div>
 
-          <div className="episode-info">
-            <div className="info-heading">
-              <div><span className="info-kicker">LATEST SCHEDULED EPISODE</span><h2>Episode {number}</h2><p className="episode-date">{episode.airDate ? date : "Waiting for schedule"}</p></div>
-              <span className={"status-pill " + (ready ? "status-ready" : unavailable ? "status-unavailable" : "status-pending")}><i/>{loadingSchedule ? "Loading" : ready ? "Scheduled" : unavailable ? "Unavailable" : "Checking"}</span>
+          <div className="episode-content">
+            <div className="episode-heading">
+              <div>
+                <p className="content-eyebrow">{isCurrent ? "CURRENT EPISODE" : "FROM THE ARCHIVE"}</p>
+                <h2>Episode {episodeLabel}</h2>
+                <p className="episode-date">{activeDate ? formatDate(activeDate) : "Select an episode from the archive"}</p>
+              </div>
+              <span className={"status-chip" + (unavailable ? " is-unavailable" : activeReady ? " is-ready" : "")}>
+                <i/>{unavailable ? "Unavailable" : activeReady ? isCurrent ? "Scheduled" : "In archive" : "Loading"}
+              </span>
             </div>
 
-            <div className="detail-grid">
-              <div className="detail-cell"><span>SEASON</span><strong>20</strong></div>
-              <div className="detail-cell"><span>AIR DATE</span><strong>{episode.airDate ? date : "—"}</strong></div>
-              <div className="detail-cell"><span>TIME ZONE</span><strong>India · IST</strong></div>
+            <div className="episode-meta">
+              <div><span>SEASON</span><strong>20</strong></div>
+              <div><span>EPISODE</span><strong>{episodeLabel}</strong></div>
+              <div><span>RELEASE DATE</span><strong>{activeDate ? formatDate(activeDate) : "—"}</strong></div>
             </div>
 
-            <div className={"status-message" + (unavailable ? " status-message-warning" : "")} role="status" aria-live="polite">
-              <span className="status-icon">{loadingSchedule || checkingAvailability ? <AppleSpinner size={25}/> : unavailable ? "!" : ready ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg> : "i"}</span>
+            <div className={"availability" + (unavailable ? " has-error" : "")} role="status" aria-live="polite">
+              <span className="availability-icon">
+                {checking || scheduleLoading && !activeDate
+                  ? <AppleSpinner size={23}/>
+                  : unavailable
+                    ? "!"
+                    : activeReady
+                      ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>
+                      : "i"}
+              </span>
               <div><strong>{statusTitle}</strong><p>{statusText}</p></div>
             </div>
 
-            <div className="actions">
-              <button className="watch-button" type="button" onClick={verifyAndWatch} disabled={loadingSchedule || checkingAvailability || !ready} aria-disabled={loadingSchedule || checkingAvailability || !ready}>
-                {checkingAvailability ? <AppleSpinner size={21} inverse/> : <span className="play-symbol" aria-hidden="true">▶</span>}
-                <span>{watchLabel}</span>{!checkingAvailability && <SocialIcon type="external"/>}
+            <div className="episode-actions">
+              <button className="watch-button" type="button" onClick={verifyAndWatch} disabled={!activeReady || checking} aria-disabled={!activeReady || checking}>
+                {checking ? <AppleSpinner size={20} inverse/> : <span className="play-icon">▶</span>}
+                <span>{watchLabel}</span>
+                {!checking && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 4 12"/></svg>}
               </button>
-              <button className="refresh-button" type="button" onClick={refreshSchedule} disabled={loadingSchedule || checkingAvailability} aria-label="Refresh episode schedule" title="Refresh schedule">{loadingSchedule ? <AppleSpinner size={24}/> : <RefreshIcon/>}</button>
+              <button className="refresh-button" type="button" onClick={refreshSchedule} disabled={scheduleLoading || checking} aria-label="Refresh current schedule" title="Refresh current schedule">
+                {scheduleLoading ? <AppleSpinner size={21}/> : <Icon name="refresh"/>}
+              </button>
             </div>
-            <p className="safety-note">No automatic redirect. We verify the exact episode before opening it.</p>
+            <p className="episode-footnote">We check the exact episode before opening it. No automatic redirect.</p>
           </div>
         </section>
 
-        <section className="steps" aria-label="How BB20 Viewer works">
-          <div className="step-item"><span className="step-number">01</span><div><strong>Scheduled</strong><small>Selected by air date</small></div></div>
-          <span className="step-divider"/>
-          <div className="step-item"><span className="step-number">02</span><div><strong>Verified</strong><small>Exact episode checked</small></div></div>
-          <span className="step-divider"/>
-          <div className="step-item"><span className="step-number">03</span><div><strong>Opened</strong><small>Only after your click</small></div></div>
+        <section className="archive-shortcut">
+          <div><strong>Missed an episode?</strong><span>Browse from EP001 and choose any episode listed for Season 20.</span></div>
+          <button type="button" onClick={openArchive}>Open episode archive <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <div className="footer-brand"><img src="/brand-mark.svg" alt=""/><span>BB20 VIEWER</span><small>Unofficial fan-made utility.</small></div>
+          <div className="footer-brand"><img src="/brand-mark.svg" alt=""/><span>BB20 VIEWER</span><small>Unofficial fan project</small></div>
           <div className="footer-links">
-            <a href={GUIDE_URL} target="_blank" rel="noreferrer" onClick={() => showLinkFeedback("source")}><span>Episode source</span>{activeLink === "source" ? <AppleSpinner size={17}/> : <SocialIcon type="external"/>}</a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" onClick={() => showLinkFeedback("instagram")}>{activeLink === "instagram" ? <AppleSpinner size={17}/> : <SocialIcon type="instagram"/>}<span>@arptshrma1</span></a>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" onClick={() => showLinkFeedback("github")}>{activeLink === "github" ? <AppleSpinner size={17}/> : <SocialIcon type="github"/>}<span>kaxokaze</span></a>
+            <a href={GUIDE_URL} target="_blank" rel="noreferrer" onClick={linkClickFeedback}>Episode guide <Icon name="external"/></a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer"><Icon name="instagram"/>@arptshrma1</a>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer"><Icon name="github"/>kaxokaze</a>
           </div>
-          <span className="footer-disclaimer">Not affiliated with the show.</span>
+          <span className="footer-note">Not affiliated with the show.</span>
         </div>
       </footer>
+
+      {archiveOpen && <div className="archive-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setArchiveOpen(false); }}>
+        <section className="archive-dialog" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+          <header className="archive-header">
+            <div>
+              <p className="archive-kicker">BIGG BOSS · SEASON 20</p>
+              <h2 id="archive-title">Episode archive</h2>
+              <p>Start at EP001. Choose any episode in the season guide.</p>
+            </div>
+            <button className="close-archive" type="button" onClick={() => setArchiveOpen(false)} aria-label="Close archive"><Icon name="close"/></button>
+          </header>
+
+          <div className="archive-toolbar">
+            <label className="archive-search">
+              <Icon name="search"/>
+              <input type="search" value={archiveSearch} onChange={event => setArchiveSearch(event.target.value)} placeholder="Find episode or date…" autoFocus/>
+              {archiveSearch && <button type="button" onClick={() => setArchiveSearch("")} aria-label="Clear search">×</button>}
+            </label>
+            <span className="archive-total">{archiveLoading ? "Loading…" : archiveError ? "Unavailable" : episodes.length + " episodes"}</span>
+          </div>
+
+          {archiveLoading
+            ? <div className="archive-loading"><AppleSpinner size={30}/><span>Loading episode list</span></div>
+            : archiveError
+              ? <div className="archive-empty"><p>{archiveError}</p><button type="button" onClick={loadArchive}>Try again</button></div>
+              : filteredEpisodes.length
+                ? <div className="episode-grid">
+                    {filteredEpisodes.map(item => <button
+                      key={item.episodeNumber}
+                      type="button"
+                      className={"episode-option" + (item.episodeNumber === activeNumber ? " selected" : "")}
+                      onClick={() => chooseEpisode(item.episodeNumber)}
+                    >
+                      <strong>EP{padEpisode(item.episodeNumber)}</strong>
+                      <span>{formatDate(item.airDate)}</span>
+                      {item.episodeNumber === currentNumber && <i>Latest</i>}
+                    </button>)}
+                  </div>
+                : <div className="archive-empty"><p>No episodes match that search.</p><button type="button" onClick={() => setArchiveSearch("")}>Clear search</button></div>
+          }
+
+          <footer className="archive-footer">
+            <span>Listed in episode order · EP001 first</span>
+            <button type="button" onClick={() => setArchiveOpen(false)}>Done</button>
+          </footer>
+        </section>
+      </div>}
     </div>
   );
 }
