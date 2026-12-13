@@ -29,7 +29,8 @@
     @media(max-width:600px){.topbar{width:calc(100% - 36px);height:66px}.main-shell{min-height:calc(100svh - 67px)}.hero{width:calc(100% - 36px);padding:67px 0 48px}.episode-card{margin-top:35px;padding:23px 20px 20px}.episode-number{font-size:55px}.footer{width:calc(100% - 36px);padding:16px 0;flex-wrap:wrap;gap:9px 15px}.footer-note{order:3;width:100%}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
   </style>
-  <script defer>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
     const card=document.querySelector(".episode-card");
     const liveState=document.querySelector("#live-state");
     const episodeNumber=document.querySelector("#episode-number");
@@ -103,6 +104,7 @@
     watchButton.addEventListener("click",event=>{if(watchButton.getAttribute("aria-disabled")==="true")event.preventDefault();});
     retryButton.addEventListener("click",()=>checkStatus(false));
     checkStatus(true);
+    });
   </script>
 </head>
 <body>
