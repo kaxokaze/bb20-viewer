@@ -1,5 +1,9 @@
 # BB20 Viewer
 
-Find and verify today's **Bigg Boss 20** episode before you watch.
+**The right episode. Every time.**
 
-[**Open BB20 Viewer →**](https://bb20.onrender.com)
+A simple way to find and verify today's *Bigg Boss 20* episode.
+
+[Visit the viewer ↗](https://bb20.onrender.com)
+
+<sub>React · Vite · Node.js</sub>
