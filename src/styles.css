@@ -68,7 +68,7 @@ a {
 
 ::selection {
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-solid);
 }
 
 .site-shell {
@@ -85,7 +85,7 @@ a {
   padding: 9px 12px;
   transform: translateY(-160%);
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-solid);
   text-decoration: none;
 }
 
@@ -126,6 +126,10 @@ a {
 .theme-toggle:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px);
 }
 
 .theme-toggle svg {
@@ -377,7 +381,7 @@ a {
 
 .error-note {
   margin: 6px 0 0 15px;
-  color: #a32a3b;
+  color: var(--status-error);
   font-size: 11px;
 }
 
