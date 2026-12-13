@@ -62,12 +62,17 @@ export default function App() {
   const episodeLabel = padEpisode(activeNumber);
   const unavailable = watchResult?.state === "unavailable";
 
+  const archiveEpisodes = useMemo(() => {
+    if (!Number.isInteger(currentNumber)) return episodes;
+    return episodes.filter(item => item.episodeNumber < currentNumber);
+  }, [episodes, currentNumber]);
+
   const filteredEpisodes = useMemo(() => {
     const query = archiveSearch.trim().toLowerCase();
-    if (!query) return episodes;
+    if (!query) return archiveEpisodes;
 
     const numberQuery = query.replace(/^ep(?:isode)?\s*/i, "");
-    return episodes.filter(item => {
+    return archiveEpisodes.filter(item => {
       const number = padEpisode(item.episodeNumber);
       const date = formatDate(item.airDate).toLowerCase();
       return number.includes(numberQuery) ||
@@ -75,7 +80,7 @@ export default function App() {
         item.airDate.includes(query) ||
         date.includes(query);
     });
-  }, [episodes, archiveSearch]);
+  }, [archiveEpisodes, archiveSearch]);
 
   useEffect(() => {
     refreshSchedule();
@@ -145,10 +150,8 @@ export default function App() {
   }
 
   function toggleArchive() {
-    setArchiveOpen(open => {
-      if (!open) setArchiveSearch("");
-      return !open;
-    });
+    if (!archiveOpen) setArchiveSearch("");
+    setArchiveOpen(!archiveOpen);
   }
 
   function chooseEpisode(number) {
@@ -236,7 +239,7 @@ export default function App() {
           >
             <span>Episodes</span>
             <span className="archive-nav-count">
-              {archiveLoading ? "—" : episodes.length}
+              {archiveLoading ? "—" : archiveEpisodes.length}
             </span>
           </button>
         </div>
@@ -312,10 +315,10 @@ export default function App() {
               type="button"
               onClick={toggleArchive}
               aria-expanded={archiveOpen}
-              aria-controls="archive-content"
+              aria-controls="episode-archive"
             >
               {archiveOpen ? "Close list" : "Browse all episodes"}
-              <span>{archiveLoading ? "—" : episodes.length}</span>
+              <span>{archiveLoading ? "—" : archiveEpisodes.length}</span>
               <ArrowIcon />
             </button>
           </div>
