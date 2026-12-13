@@ -4,7 +4,7 @@
   --surface: light-dark(#ffffff, #1e1a1e);
   --ink: light-dark(#211d1e, #f3edf0);
   --muted: light-dark(#777072, #b6aeb2);
-  --muted-soft: light-dark(#999294, #928890);
+  --muted-soft: light-dark(#766d71, #a49aa1);
   --line: light-dark(#e9e4e1, #393137);
   --accent: light-dark(#6d001a, #e3a0b1);
   --accent-hover: light-dark(#520014, #f0b5c3);
@@ -518,10 +518,18 @@ a {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 36px;
+  margin: 0;
+  padding: 0;
   border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.episode-list li {
+  min-width: 0;
 }
 
 .episode-row {
+  width: 100%;
   min-width: 0;
   min-height: 58px;
   display: grid;
@@ -705,6 +713,10 @@ input:focus-visible {
 
   .episode-list {
     grid-template-columns: 1fr;
+  }
+
+  .archive-search input {
+    font-size: 16px;
   }
 
   .footer-inner {
