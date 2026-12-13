@@ -54,3 +54,12 @@ The interface uses a restrained Berry Red and Icy Blue palette:
 - Icy Blue: `#B3E6FB`
 
 The layout is responsive and uses native HTML, CSS, and JavaScript. It has no front-end framework or third-party UI dependency. The Watch action still verifies the exact episode before redirecting.
+
+
+## Visual design
+
+- Black: `#000000`
+- Burgundy: `#6D001A`
+- White: `#FFFFFF`
+
+The layout uses a black editorial panel, a burgundy season strip, and a white episode panel. The exact-episode Watch verification remains in place.
