@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d10">
-  <meta name="description" content="A simple, verified redirect to the latest Bigg Boss Season 20 episode.">
+  <meta name="description" content="Select the scheduled Bigg Boss Season 20 episode. Verify availability before opening it.">
   <title>BB20 Viewer — Latest Episode</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
@@ -21,7 +21,7 @@
     .card-head{display:flex;align-items:center;justify-content:space-between}.card-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.16em}.live-state{display:inline-flex;gap:7px;align-items:center;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.16em}.pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(198,163,108,.12)}
     .episode-number{margin-top:20px;font-size:61px;font-weight:650;line-height:.98;letter-spacing:-.07em}.episode-number span{color:var(--muted2);font-size:19px;letter-spacing:-.03em}.episode-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:11px}.meta-separator{width:3px;height:3px;border-radius:50%;background:var(--muted2)}
     .card-divider{height:1px;margin:23px 0 18px;background:var(--border)}.status-message{min-height:22px;margin:0 0 16px;color:#c5c2bc;font-size:12px;line-height:1.6}
-    .primary-button{width:100%;min-height:48px;display:flex;justify-content:center;align-items:center;gap:12px;border:1px solid var(--bright);border-radius:9px;background:var(--bright);color:#17130d;font-size:11px;font-weight:800;letter-spacing:.13em;text-decoration:none;transition:transform .18s ease,background .18s ease}.primary-button:not(.is-disabled):hover{transform:translateY(-1px);background:#eed3a2}.primary-button.is-disabled{opacity:.42;pointer-events:none;cursor:not-allowed}
+    .primary-button{width:100%;min-height:48px;display:flex;justify-content:center;align-items:center;gap:12px;border:1px solid var(--bright);border-radius:9px;background:var(--bright);color:#17130d;font:800 11px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.13em;text-decoration:none;cursor:pointer;transition:transform .18s ease,background .18s ease}.primary-button:not(.is-disabled):hover{transform:translateY(-1px);background:#eed3a2}.primary-button.is-disabled{opacity:.42;pointer-events:none;cursor:not-allowed}
     .retry-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 9px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em}.retry-button:hover{color:var(--text)}.retry-button:disabled{opacity:.45;cursor:wait}.retry-button span{font-size:16px}
     .fine-print{max-width:420px;margin:17px auto 0;color:var(--muted2);font-size:10px;line-height:1.7}
     .footer{width:min(1120px,calc(100% - 48px));min-height:60px;margin:0 auto;display:flex;gap:18px;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.07);color:var(--muted2);font-size:9px;font-weight:700;letter-spacing:.12em}.footer-note{color:#65666e;font-weight:400;letter-spacing:.02em}.footer a{color:var(--accent);text-decoration:none;white-space:nowrap}.footer a:hover{color:var(--bright)}
@@ -38,6 +38,8 @@
       const statusMessage = document.querySelector("#status-message");
       const watchButton = document.querySelector("#watch-button");
       const retryButton = document.querySelector("#retry-button");
+      let selectedEpisodeNumber = null;
+      let checkingAvailability = false;
 
       function formatDate(value) {
         if (!value) return "Date unavailable";
@@ -53,6 +55,7 @@
       function setState(state, label) {
         card.classList.remove("state-available", "state-unavailable", "state-error");
         if (state === "ready") card.classList.add("state-available");
+        if (state === "unavailable") card.classList.add("state-unavailable");
         if (state === "unknown") card.classList.add("state-error");
         liveState.lastChild.textContent = " " + label;
       }
@@ -61,6 +64,7 @@
         card.setAttribute("aria-busy", "true");
         retryButton.disabled = true;
         retryButton.innerHTML = '<span aria-hidden="true">↻</span> LOADING';
+        watchButton.disabled = true;
         watchButton.classList.add("is-disabled");
         watchButton.setAttribute("aria-disabled", "true");
         watchButton.textContent = "LOADING EPISODE";
@@ -72,6 +76,7 @@
         card.setAttribute("aria-busy", "false");
         retryButton.disabled = false;
         retryButton.innerHTML = '<span aria-hidden="true">↻</span> REFRESH EPISODE';
+        selectedEpisodeNumber = Number.isInteger(data.episodeNumber) ? data.episodeNumber : null;
         episodeNumber.innerHTML = Number.isInteger(data.episodeNumber)
           ? "EP " + String(data.episodeNumber).padStart(3, "0") + '<span> / S20</span>'
           : '—<span> / S20</span>';
@@ -80,14 +85,16 @@
 
         if (data.state === "ready" && data.targetUrl) {
           setState("ready", "SELECTED");
+          watchButton.disabled = false;
           watchButton.classList.remove("is-disabled");
-          watchButton.removeAttribute("aria-disabled");
+          watchButton.setAttribute("aria-disabled", "false");
           watchButton.innerHTML = 'WATCH EPISODE <span aria-hidden="true">↗</span>';
           statusMessage.textContent =
             "EP " + String(data.episodeNumber).padStart(3, "0") +
             " is selected from its scheduled air date. Press WATCH EPISODE to open it.";
         } else {
           setState("unknown", "SCHEDULE UNAVAILABLE");
+          watchButton.disabled = true;
           watchButton.classList.add("is-disabled");
           watchButton.setAttribute("aria-disabled", "true");
           watchButton.textContent = "EPISODE NOT LISTED";
@@ -111,11 +118,54 @@
         }
       }
 
-      watchButton.addEventListener("click", event => {
-        if (watchButton.getAttribute("aria-disabled") === "true") {
-          event.preventDefault();
+      async function watchEpisode() {
+        if (checkingAvailability || watchButton.disabled || !selectedEpisodeNumber) return;
+        checkingAvailability = true;
+        card.setAttribute("aria-busy", "true");
+        watchButton.disabled = true;
+        watchButton.classList.add("is-disabled");
+        watchButton.setAttribute("aria-disabled", "true");
+        watchButton.textContent = "CHECKING AVAILABILITY";
+        retryButton.disabled = true;
+        setState("loading", "CHECKING");
+        statusMessage.textContent =
+          "Checking whether EP" + String(selectedEpisodeNumber).padStart(3, "0") + " is available.";
+
+        let available = false;
+        try {
+          const response = await fetch("/api/watch", {
+            method: "POST",
+            cache: "no-store",
+            headers: { accept: "application/json" }
+          });
+          const result = await response.json();
+          if (response.ok && result.available === true && result.targetUrl) {
+            available = true;
+            statusMessage.textContent = result.message || "Episode is available. Opening now.";
+            window.location.assign(result.targetUrl);
+            return;
+          }
+          setState("unavailable", "NOT AVAILABLE");
+          statusMessage.textContent = result.message ||
+            "EP" + String(selectedEpisodeNumber).padStart(3, "0") + " is not available right now. Please try again later.";
+        } catch {
+          setState("unavailable", "CHECK FAILED");
+          statusMessage.textContent =
+            "We could not verify EP" + String(selectedEpisodeNumber).padStart(3, "0") + " right now. Please try again.";
+        } finally {
+          checkingAvailability = false;
+          card.setAttribute("aria-busy", "false");
+          retryButton.disabled = false;
+          if (!available && selectedEpisodeNumber) {
+            watchButton.disabled = false;
+            watchButton.classList.remove("is-disabled");
+            watchButton.setAttribute("aria-disabled", "false");
+            watchButton.innerHTML = 'CHECK AGAIN <span aria-hidden="true">↻</span>';
+          }
         }
-      });
+      }
+
+      watchButton.addEventListener("click", watchEpisode);
       retryButton.addEventListener("click", checkStatus);
       checkStatus();
     });
@@ -135,13 +185,13 @@
       <section class="episode-card" aria-live="polite" aria-busy="true">
         <div class="card-head"><span class="card-label">SCHEDULED EPISODE</span><span class="live-state" id="live-state"><span class="pulse"></span> CHECKING</span></div>
         <div class="episode-number" id="episode-number">—<span> / S20</span></div>
-        <div class="episode-meta"><span id="episode-date">Checking schedule</span><span class="meta-separator"></span><span>10:45 PM IST switch</span></div>
+        <div class="episode-meta"><span id="episode-date">Checking schedule</span><span class="meta-separator"></span><span>India schedule</span></div>
         <div class="card-divider"></div>
         <p class="status-message" id="status-message">Loading the episode schedule.</p>
-        <a class="primary-button is-disabled" id="watch-button" href="/go" aria-disabled="true">CHECKING <span aria-hidden="true">↗</span></a>
+        <button class="primary-button is-disabled" id="watch-button" type="button" aria-disabled="true" disabled>CHECKING <span aria-hidden="true">↗</span></button>
         <button class="retry-button" id="retry-button" type="button"><span aria-hidden="true">↻</span> CHECK AGAIN</button>
       </section>
-      <p class="fine-print">Episode selection follows the air date. Upload availability is not checked. Redirect starts only when you press WATCH EPISODE.</p>
+      <p class="fine-print">The latest scheduled episode is selected automatically. We check the exact episode when you press WATCH EPISODE. We redirect only when that episode is confirmed available.</p>
     </section>
     <footer class="footer"><span>BB20 VIEWER</span><span class="footer-note">A personal redirect page · Not affiliated with the show or its broadcasters.</span><a href="https://www.thetvdb.com/series/bigg-boss/seasons/official/20" target="_blank" rel="noreferrer">EPISODE GUIDE ↗</a></footer>
   </main>
