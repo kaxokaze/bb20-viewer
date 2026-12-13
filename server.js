@@ -437,7 +437,7 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
 
     try {
       const requestedPath = decodeURIComponent(url.pathname);
-      const relativePath = requestedPath === "/" ? "index.html" : requestedPath.replace(/^\\/+/, "");
+      const relativePath = requestedPath === "/" ? "index.html" : requestedPath.startsWith("/") ? requestedPath.slice(1) : requestedPath;
       const filePath = resolve(DIST_ROOT, relativePath);
       if (filePath !== DIST_ROOT && !filePath.startsWith(DIST_ROOT + sep)) {
         return send(res, 404, "text/plain; charset=utf-8", "Not found");
