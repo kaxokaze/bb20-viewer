@@ -3,7 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbfaf8" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("bb20-theme");
+          const scheme = document.querySelector('meta[name="color-scheme"]');
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+            scheme.content = saved;
+            themeColor.content = saved === "dark" ? "#151316" : "#fbfaf8";
+          } else {
+            themeColor.content = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "#151316"
+              : "#fbfaf8";
+          }
+        } catch {
+          // CSS follows the system preference when saved settings are unavailable.
+        }
+      })();
+    </script>
     <meta name="description" content="Watch the latest scheduled Bigg Boss Season 20 episode. Browse earlier episodes from EP001." />
     <meta property="og:title" content="BB20 Viewer — Latest episode" />
     <meta property="og:description" content="The latest Bigg Boss Season 20 episode, with the full season archive." />
