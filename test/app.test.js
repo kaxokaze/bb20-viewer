@@ -231,7 +231,7 @@ test("loading the home page serves the React app without checking or redirecting
     assert.equal(bundleResponse.status, 200);
     const bundle = await bundleResponse.text();
     assert.ok(bundle.includes("/api/watch"));
-    assert.ok(bundle.includes("Verifying EP"));
+    assert.ok(bundle.includes("Checking the selected episode"));
     assert.equal(bundle.includes('window.location.assign("/go")'), false);
     assert.equal(checks, 0);
   });
