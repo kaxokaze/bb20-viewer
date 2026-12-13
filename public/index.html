@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="description" content="A simple, verified redirect to the latest Bigg Boss Season 20 episode.">
+  <title>BB20 Viewer — Latest Episode</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#0c0d10;--surface:#141519;--text:#f4f1eb;--muted:#92929a;--muted2:#686972;--accent:#c6a36c;--bright:#e2c38b;--border:rgba(255,255,255,.09);--green:#9fc6a5;--red:#e3a09b}
+    *{box-sizing:border-box}html{min-width:320px;min-height:100%;background:var(--bg)}body{min-height:100vh;margin:0;overflow-x:hidden;background:radial-gradient(ellipse at 50% 15%,rgba(198,163,108,.11),transparent 42%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    .noise{position:fixed;inset:0;pointer-events:none;opacity:.13;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E")}
+    .topbar,.main-shell{position:relative;z-index:1}.topbar{width:min(1120px,calc(100% - 48px));height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}
+    .brand{display:inline-flex;gap:11px;align-items:center;color:var(--text);text-decoration:none}.brand-mark{display:grid;place-items:center;width:31px;height:31px;border:1px solid rgba(198,163,108,.75);border-radius:9px;color:var(--bright);font-size:14px;font-weight:800;letter-spacing:-.06em}.brand-name{font-size:13px;font-weight:800;letter-spacing:.13em}.brand-name span{color:var(--accent);margin-left:5px}
+    .personal-tag{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.16em}.tag-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(198,163,108,.7)}
+    .main-shell{display:flex;min-height:calc(100vh - 77px);flex-direction:column}.hero{width:min(560px,calc(100% - 40px));margin:auto;padding:78px 0 72px;text-align:center}
+    .eyebrow{display:flex;align-items:center;justify-content:center;gap:13px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.23em}.eyebrow-line{width:25px;height:1px;background:rgba(198,163,108,.5)}
+    h1{margin:25px 0 12px;font-size:clamp(42px,8vw,66px);font-weight:650;line-height:1.02;letter-spacing:-.065em}h1 span{color:var(--bright)}.intro{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    .episode-card{margin-top:43px;padding:27px 29px 23px;border:1px solid rgba(226,195,139,.19);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 42%),var(--surface);box-shadow:0 24px 90px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.035);text-align:left}
+    .card-head{display:flex;align-items:center;justify-content:space-between}.card-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.16em}.live-state{display:inline-flex;gap:7px;align-items:center;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.16em}.pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(198,163,108,.12)}
+    .episode-number{margin-top:20px;font-size:61px;font-weight:650;line-height:.98;letter-spacing:-.07em}.episode-number span{color:var(--muted2);font-size:19px;letter-spacing:-.03em}.episode-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:11px}.meta-separator{width:3px;height:3px;border-radius:50%;background:var(--muted2)}
+    .card-divider{height:1px;margin:23px 0 18px;background:var(--border)}.status-message{min-height:22px;margin:0 0 16px;color:#c5c2bc;font-size:12px;line-height:1.6}
+    .primary-button{width:100%;min-height:48px;display:flex;justify-content:center;align-items:center;gap:12px;border:1px solid var(--bright);border-radius:9px;background:var(--bright);color:#17130d;font-size:11px;font-weight:800;letter-spacing:.13em;text-decoration:none;transition:transform .18s ease,background .18s ease}.primary-button:not(.is-disabled):hover{transform:translateY(-1px);background:#eed3a2}.primary-button.is-disabled{opacity:.42;pointer-events:none;cursor:not-allowed}
+    .retry-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 9px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em}.retry-button:hover{color:var(--text)}.retry-button:disabled{opacity:.45;cursor:wait}.retry-button span{font-size:16px}
+    .fine-print{max-width:420px;margin:17px auto 0;color:var(--muted2);font-size:10px;line-height:1.7}
+    .footer{width:min(1120px,calc(100% - 48px));min-height:60px;margin:0 auto;display:flex;gap:18px;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.07);color:var(--muted2);font-size:9px;font-weight:700;letter-spacing:.12em}.footer-note{color:#65666e;font-weight:400;letter-spacing:.02em}.footer a{color:var(--accent);text-decoration:none;white-space:nowrap}.footer a:hover{color:var(--bright)}
+    .state-available .live-state{color:var(--green)}.state-available .pulse{background:var(--green);box-shadow:0 0 0 4px rgba(159,198,165,.12)}.state-unavailable .live-state,.state-error .live-state{color:var(--red)}.state-unavailable .pulse,.state-error .pulse{background:var(--red);box-shadow:0 0 0 4px rgba(227,160,155,.12)}
+    @media(max-width:600px){.topbar{width:calc(100% - 36px);height:66px}.main-shell{min-height:calc(100svh - 67px)}.hero{width:calc(100% - 36px);padding:67px 0 48px}.episode-card{margin-top:35px;padding:23px 20px 20px}.episode-number{font-size:55px}.footer{width:calc(100% - 36px);padding:16px 0;flex-wrap:wrap;gap:9px 15px}.footer-note{order:3;width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+  </style>
+  <script defer>
+    const card=document.querySelector(".episode-card");
+    const liveState=document.querySelector("#live-state");
+    const episodeNumber=document.querySelector("#episode-number");
+    const episodeDate=document.querySelector("#episode-date");
+    const statusMessage=document.querySelector("#status-message");
+    const watchButton=document.querySelector("#watch-button");
+    const retryButton=document.querySelector("#retry-button");
+    let redirectTimer=null;
+
+    function formatDate(value){
+      if(!value)return "Date unavailable";
+      const parts=value.split("-").map(Number);
+      return new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(Date.UTC(parts[0],parts[1]-1,parts[2],12)));
+    }
+    function setState(state,label){
+      card.classList.remove("state-available","state-unavailable","state-error");
+      if(state==="available")card.classList.add("state-available");
+      if(state==="not_available")card.classList.add("state-unavailable");
+      if(state==="unknown")card.classList.add("state-error");
+      liveState.lastChild.textContent=" "+label;
+    }
+    function showLoading(){
+      clearTimeout(redirectTimer);
+      card.setAttribute("aria-busy","true");
+      retryButton.disabled=true;
+      retryButton.innerHTML='<span aria-hidden="true">↻</span> CHECKING';
+      watchButton.classList.add("is-disabled");
+      watchButton.setAttribute("aria-disabled","true");
+      watchButton.textContent="CHECKING";
+      setState("checking","CHECKING");
+      statusMessage.textContent="Checking the episode schedule and destination.";
+    }
+    function renderStatus(data,autoRedirect){
+      card.setAttribute("aria-busy","false");
+      retryButton.disabled=false;
+      retryButton.innerHTML='<span aria-hidden="true">↻</span> CHECK AGAIN';
+      episodeNumber.innerHTML=Number.isInteger(data.episodeNumber)?"EP "+String(data.episodeNumber).padStart(3,"0")+'<span> / S20</span>':'—<span> / S20</span>';
+      episodeDate.textContent=formatDate(data.airDate);
+      statusMessage.textContent=data.message||"We cannot verify the latest episode right now. Please try again.";
+      if(data.state==="available"){
+        setState("available","VERIFIED");
+        watchButton.classList.remove("is-disabled");
+        watchButton.removeAttribute("aria-disabled");
+        watchButton.innerHTML='WATCH EPISODE <span aria-hidden="true">↗</span>';
+        if(autoRedirect){
+          statusMessage.textContent="Episode verified. Opening PlayDrive…";
+          redirectTimer=window.setTimeout(()=>window.location.assign("/go"),1600);
+        }
+      }else if(data.state==="not_available"){
+        setState("not_available","NOT AVAILABLE");
+        watchButton.classList.add("is-disabled");
+        watchButton.setAttribute("aria-disabled","true");
+        watchButton.textContent="EPISODE NOT READY";
+      }else{
+        setState("unknown","CHECK FAILED");
+        watchButton.classList.add("is-disabled");
+        watchButton.setAttribute("aria-disabled","true");
+        watchButton.textContent="NOT VERIFIED";
+      }
+    }
+    async function checkStatus(autoRedirect){
+      showLoading();
+      try{
+        const response=await fetch("/api/status",{cache:"no-store",headers:{accept:"application/json"}});
+        if(!response.ok)throw new Error("Status request failed");
+        renderStatus(await response.json(),autoRedirect);
+      }catch{
+        renderStatus({state:"unknown",message:"We cannot verify the latest episode right now. Please try again."},false);
+      }
+    }
+    watchButton.addEventListener("click",event=>{if(watchButton.getAttribute("aria-disabled")==="true")event.preventDefault();});
+    retryButton.addEventListener("click",()=>checkStatus(false));
+    checkStatus(true);
+  </script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="BB20 Viewer home"><span class="brand-mark">20</span><span class="brand-name">BB<span>VIEWER</span></span></a>
+    <span class="personal-tag"><span class="tag-dot"></span> PERSONAL VIEWER</span>
+  </header>
+  <main class="main-shell">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SEASON 20 <span class="eyebrow-line"></span></div>
+      <h1 id="main-title">Your episode.<br><span>One tap away.</span></h1>
+      <p class="intro">The latest episode, checked before you open it.</p>
+      <section class="episode-card" aria-live="polite" aria-busy="true">
+        <div class="card-head"><span class="card-label">TONIGHT'S EPISODE</span><span class="live-state" id="live-state"><span class="pulse"></span> CHECKING</span></div>
+        <div class="episode-number" id="episode-number">—<span> / S20</span></div>
+        <div class="episode-meta"><span id="episode-date">Checking schedule</span><span class="meta-separator"></span><span>10:45 PM IST switch</span></div>
+        <div class="card-divider"></div>
+        <p class="status-message" id="status-message">Checking the episode schedule and destination.</p>
+        <a class="primary-button is-disabled" id="watch-button" href="/go" aria-disabled="true">CHECKING <span aria-hidden="true">↗</span></a>
+        <button class="retry-button" id="retry-button" type="button"><span aria-hidden="true">↻</span> CHECK AGAIN</button>
+      </section>
+      <p class="fine-print">We check the season and episode metadata before every redirect. A mismatch means no redirect.</p>
+    </section>
+    <footer class="footer"><span>BB20 VIEWER</span><span class="footer-note">A personal redirect page · Not affiliated with the show or its broadcasters.</span><a href="https://www.thetvdb.com/series/bigg-boss/seasons/official/20" target="_blank" rel="noreferrer">EPISODE GUIDE ↗</a></footer>
+  </main>
+</body>
+</html>
