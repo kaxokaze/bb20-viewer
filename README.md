@@ -44,3 +44,13 @@ PlayDrive showed an \`Embed domain only\` restriction during a normal browser te
 ## Tests
 
 The test suite covers the IST switch boundary, date-to-episode parsing, malformed and conflicting schedule data, selecting an episode without checking PlayDrive on page load, exact PlayDrive episode verification, rejecting redirects to older episodes, no previous-episode fallback, explicit redirects, no redirect on page load, HTTP health checks, and failure handling.
+
+
+## Visual design
+
+The interface uses a restrained Berry Red and Icy Blue palette:
+
+- Berry Red: `#C21121`
+- Icy Blue: `#B3E6FB`
+
+The layout is responsive and uses native HTML, CSS, and JavaScript. It has no front-end framework or third-party UI dependency. The Watch action still verifies the exact episode before redirecting.
