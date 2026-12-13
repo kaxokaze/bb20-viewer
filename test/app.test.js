@@ -5,22 +5,18 @@ import {
   buildPlayDriveUrl,
   getTargetAirDate,
   parseEpisodeGuide,
-  verifyPlayDrivePage,
   createStatusService,
   createAppServer
 } from "../server.js";
 
-const GUIDE = '<table><tr><td>S20E98</td><td><p>December 12, 2026</p></td></tr><tr><td>S20E99</td><td><p>December 13, 2026</p></td></tr><tr><td>S20E100</td><td><p>December 14, 2026</p></td></tr></table>';
+const GUIDE = '<table>' +
+  '<tr><td>S20E98</td><td><p>December 12, 2026</p></td></tr>' +
+  '<tr><td>S20E99</td><td><p>December 13, 2026</p></td></tr>' +
+  '<tr><td>S20E100</td><td><p>December 14, 2026</p></td></tr>' +
+  '</table>';
 
-function makePage(number, canonicalNumber = number) {
-  const url = buildPlayDriveUrl(canonicalNumber);
-  return '<html><head><title>Bigg Boss S20E' + number + ': Episode ' + number + '</title>' +
-    '<meta property="og:title" content="Bigg Boss S20E' + number + ': Episode ' + number + '">' +
-    '<link rel="canonical" href="' + url + '"></head><body>Season 20</body></html>';
-}
-
-function response(url, html, status = 200, finalUrl = url) {
-  return { ok: status >= 200 && status < 300, status, url: finalUrl, text: async () => html };
+function response(url, html, status = 200) {
+  return { ok: status >= 200 && status < 300, status, url, text: async () => html };
 }
 
 test("date changes at exactly 10:45 PM in Asia/Kolkata", () => {
@@ -44,86 +40,74 @@ test("episode guide parser fails on empty or invalid data", () => {
   assert.throws(() => parseEpisodeGuide("<table><tr><td>No data</td></tr></table>"), /No episode entries/);
 });
 
+test("episode guide parser rejects conflicting entries for one date", () => {
+  const conflict = '<table><tr><td>S20E99</td><td>December 13, 2026</td></tr>' +
+    '<tr><td>S20E100</td><td>December 13, 2026</td></tr></table>';
+  assert.throws(() => parseEpisodeGuide(conflict), /Conflicting episode entries/);
+});
+
 test("PlayDrive URL builder accepts only valid episode numbers", () => {
   assert.equal(buildPlayDriveUrl(99), "https://playdrive.vip/e/AQATj7UAAr667g/s-20/ep-99");
   assert.throws(() => buildPlayDriveUrl(0), /Invalid episode/);
   assert.throws(() => buildPlayDriveUrl("99"), /Invalid episode/);
 });
 
-test("metadata verifier accepts an exact season, episode, final URL, and canonical URL", () => {
-  const requestedUrl = buildPlayDriveUrl(99);
-  const result = verifyPlayDrivePage({
-    html: makePage(99),
-    requestedUrl,
-    finalUrl: requestedUrl,
-    expectedSeason: 20,
-    expectedEpisode: 99
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.reason, "verified");
-});
-
-test("metadata verifier rejects the previous episode and wrong season", () => {
-  const requestedUrl = buildPlayDriveUrl(99);
-  const oldEpisode = verifyPlayDrivePage({
-    html: makePage(98, 99), requestedUrl, finalUrl: requestedUrl, expectedEpisode: 99
-  });
-  assert.equal(oldEpisode.ok, false);
-  assert.equal(oldEpisode.reason, "episode_metadata_mismatch");
-
-  const wrongSeason = verifyPlayDrivePage({
-    html: makePage(99).replaceAll("S20E99", "S19E99"),
-    requestedUrl, finalUrl: requestedUrl, expectedEpisode: 99
-  });
-  assert.equal(wrongSeason.ok, false);
-});
-
-test("metadata verifier rejects a changed final URL and missing metadata", () => {
-  const requestedUrl = buildPlayDriveUrl(99);
-  const redirected = verifyPlayDrivePage({
-    html: makePage(99), requestedUrl, finalUrl: buildPlayDriveUrl(98), expectedEpisode: 99
-  });
-  assert.equal(redirected.ok, false);
-  assert.equal(redirected.reason, "final_url_mismatch");
-
-  const blocked = verifyPlayDrivePage({
-    html: "<html><head><title>Embed domain only</title></head><body>Embed domain only</body></html>",
-    requestedUrl, finalUrl: requestedUrl, expectedEpisode: 99
-  });
-  assert.equal(blocked.ok, false);
-});
-
-test("status service marks an exact episode as available", async () => {
-  const fetchImpl = async url => url === EPISODE_GUIDE_URL
-    ? response(url, GUIDE)
-    : response(url, makePage(99));
+test("status selects the scheduled episode even when PlayDrive is unavailable", async () => {
+  let calls = 0;
+  const fetchImpl = async url => {
+    calls++;
+    if (url !== EPISODE_GUIDE_URL) throw new Error("PlayDrive must not be checked");
+    return response(url, GUIDE);
+  };
   const service = createStatusService({
     fetchImpl,
     nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
     useCache: false
   });
   const status = await service.getStatus();
-  assert.equal(status.state, "available");
+  assert.equal(status.state, "ready");
   assert.equal(status.episodeNumber, 99);
   assert.equal(status.targetUrl, buildPlayDriveUrl(99));
+  assert.equal(status.uploadChecked, false);
+  assert.equal(calls, 1);
 });
 
-test("status service blocks old episode metadata", async () => {
-  const fetchImpl = async url => url === EPISODE_GUIDE_URL
-    ? response(url, GUIDE)
-    : response(url, makePage(98, 99));
+test("before 10:45 PM the prior air-date episode remains selected", async () => {
   const service = createStatusService({
-    fetchImpl,
+    fetchImpl: async url => response(url, GUIDE),
+    nowProvider: () => new Date("2026-12-13T17:14:59.000Z"),
+    useCache: false
+  });
+  const status = await service.getStatus();
+  assert.equal(status.state, "ready");
+  assert.equal(status.airDate, "2026-12-12");
+  assert.equal(status.episodeNumber, 98);
+});
+
+test("after 10:45 PM the current date episode is selected", async () => {
+  const service = createStatusService({
+    fetchImpl: async url => response(url, GUIDE),
     nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
     useCache: false
   });
   const status = await service.getStatus();
-  assert.equal(status.state, "not_available");
-  assert.match(status.message, /Latest episode not available/);
-  assert.equal(status.targetUrl, undefined);
+  assert.equal(status.airDate, "2026-12-13");
+  assert.equal(status.episodeNumber, 99);
 });
 
-test("status service fails closed when the schedule source is down", async () => {
+test("no episode on the selected air date does not fall back to yesterday", async () => {
+  const service = createStatusService({
+    fetchImpl: async url => response(url, GUIDE),
+    nowProvider: () => new Date("2026-12-15T17:15:00.000Z"),
+    useCache: false
+  });
+  const status = await service.getStatus();
+  assert.equal(status.state, "unknown");
+  assert.equal(status.episodeNumber, null);
+  assert.equal(status.targetUrl, null);
+});
+
+test("schedule source failure returns an unknown state", async () => {
   const service = createStatusService({
     fetchImpl: async () => { throw new Error("network down"); },
     nowProvider: () => new Date("2026-12-13T17:15:00.000Z"),
@@ -131,19 +115,7 @@ test("status service fails closed when the schedule source is down", async () =>
   });
   const status = await service.getStatus();
   assert.equal(status.state, "unknown");
-  assert.equal(status.targetUrl, undefined);
-});
-
-test("status service does not fall back to yesterday when today's episode is absent", async () => {
-  const fetchImpl = async url => response(url, GUIDE);
-  const service = createStatusService({
-    fetchImpl,
-    nowProvider: () => new Date("2026-12-15T17:15:00.000Z"),
-    useCache: false
-  });
-  const status = await service.getStatus();
-  assert.equal(status.state, "unknown");
-  assert.equal(status.episodeNumber, null);
+  assert.equal(status.targetUrl, null);
 });
 
 async function withServer(statusService, callback) {
@@ -165,29 +137,64 @@ test("health endpoint returns HTTP 200", async () => {
   });
 });
 
-test("/go redirects only when status is verified", async () => {
+test("loading the home page does not call the redirect route or select upload state", async () => {
+  let statusCalls = 0;
+  await withServer({ getStatus: async () => { statusCalls++; return { state: "ready" }; } }, async base => {
+    const result = await fetch(base + "/");
+    const html = await result.text();
+    assert.equal(result.status, 200);
+    assert.match(html, /WATCH EPISODE/);
+    assert.match(html, /checkStatus\(\)/);
+    assert.doesNotMatch(html, /window\.location\.assign/);
+    assert.doesNotMatch(html, /redirectTimer/);
+    assert.equal(statusCalls, 0);
+  });
+});
+
+test("/api/status selects the episode but does not redirect", async () => {
+  await withServer({
+    getStatus: async () => ({
+      state: "ready",
+      airDate: "2026-12-13",
+      episodeNumber: 99,
+      targetUrl: buildPlayDriveUrl(99),
+      uploadChecked: false
+    })
+  }, async base => {
+    const result = await fetch(base + "/api/status");
+    assert.equal(result.status, 200);
+    const data = await result.json();
+    assert.equal(data.state, "ready");
+    assert.equal(data.episodeNumber, 99);
+    assert.equal(data.uploadChecked, false);
+    assert.equal(result.status, 200);
+  });
+});
+
+test("/go redirects to the selected episode when explicitly requested, even if it is not uploaded", async () => {
   const targetUrl = buildPlayDriveUrl(99);
-  await withServer({ getStatus: async () => ({ state: "available", targetUrl }) }, async base => {
+  await withServer({
+    getStatus: async () => ({ state: "ready", episodeNumber: 99, targetUrl, uploadChecked: false })
+  }, async base => {
     const result = await fetch(base + "/go", { redirect: "manual" });
     assert.equal(result.status, 302);
     assert.equal(result.headers.get("location"), targetUrl);
   });
 });
 
-test("/go never redirects for missing or unknown episodes", async () => {
-  for (const state of ["not_available", "unknown"]) {
-    await withServer({ getStatus: async () => ({ state }) }, async base => {
-      const result = await fetch(base + "/go", { redirect: "manual" });
-      assert.equal(result.status, 503);
-      assert.equal(result.headers.get("location"), null);
-    });
-  }
+test("/go never redirects when the schedule has no episode", async () => {
+  await withServer({
+    getStatus: async () => ({ state: "unknown", targetUrl: null })
+  }, async base => {
+    const result = await fetch(base + "/go", { redirect: "manual" });
+    assert.equal(result.status, 503);
+    assert.equal(result.headers.get("location"), null);
+  });
 });
 
-test("home page is served successfully", async () => {
+test("non-GET requests are rejected", async () => {
   await withServer({ getStatus: async () => ({ state: "unknown" }) }, async base => {
-    const result = await fetch(base + "/");
-    assert.equal(result.status, 200);
-    assert.match(await result.text(), /Your episode/);
+    const result = await fetch(base + "/go", { method: "POST" });
+    assert.equal(result.status, 405);
   });
 });
