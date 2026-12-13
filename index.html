@@ -6,10 +6,28 @@
     <meta name="theme-color" content="#6D001A" />
     <meta name="description" content="Find the latest scheduled Bigg Boss Season 20 episode. Verify the exact episode before opening it." />
     <meta property="og:title" content="BB20 Viewer — Latest episode" />
-    <meta property="og:description" content="A simple, modern episode guide for Bigg Boss Season 20." />
+    <meta property="og:description" content="A premium, simple episode guide for Bigg Boss Season 20." />
+    <meta property="og:image" content="/brand-social.svg" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://assets-v2.lottiefiles.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <title>BB20 Viewer — Latest episode</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("bb20-theme-mode") || "system";
+          const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = saved === "system" ? (dark ? "dark" : "light") : saved;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js"></script>
+  </body>
 </html>

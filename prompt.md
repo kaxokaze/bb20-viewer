@@ -1,80 +1,63 @@
-# BB20 Viewer — XP + Old Wikipedia Hybrid Brief
+# BB20 Viewer — Premium UI Requirements
 
-## Product
-- A one-purpose episode index for Bigg Boss Season 20.
-- The main task: read the scheduled episode, then manually verify and open that exact episode.
-- The site must stay a normal responsive website.
+## Product purpose
+A clean, fast episode page for Bigg Boss Season 20. It selects the scheduled episode for the current date in Asia/Kolkata and verifies the exact destination only after the user selects Watch.
 
-## Design idea
-**Old Wikipedia information architecture + subtle Windows XP visual cues.**
-
-Do not recreate a Windows desktop. Do not simulate an operating system.
-
-## Wikipedia / early web cues
-- White page canvas and light grey surrounding surface.
-- Narrow, persistent left navigation column on desktop.
-- Plain page title and readable article-like content.
-- Small horizontal page tabs.
-- Blue text links with familiar hover and visited/focus behavior.
-- Thin grey rules and simple metadata tables.
-- Compact text with clear heading hierarchy.
-- One main article column and a small right infobox.
-
-Historical grounding:
-- MediaWiki's MonoBook skin appeared in 2004 and retained a sidebar, with page tabs as part of its navigation pattern: https://www.mediawiki.org/wiki/Reading/Web/Desktop_Improvements/Repository/A_History_of_Wiki_Skins
-- Historical 2005 Wikipedia examples show the left navigation, article tabs, white page, blue links and thin borders: https://www.versionmuseum.com/history-of/wikipedia-website and https://commons.wikimedia.org/wiki/File:Wikipedia_frontpage_in_Monobook_rendered_by_Internet_Explorer_6.png
-
-## Windows XP cues — use lightly
-- XP blue as the small top accent and primary action colour.
-- Pale blue active tabs and selected navigation state.
-- A subtle silver/blue toolbar surface.
-- A compact glossy highlight on the main button.
-- Small tactile borders and restrained shadows.
-- Do not use XP wallpaper, Start menu, desktop icons, taskbar, window controls or a fake application window.
-
-Historical grounding:
-- Microsoft's XP visual design guidelines describe simplicity, clear hierarchy, vivid blue accents and subtle tactile gradients: https://aresluna.org/ui-style-guides/Windows/Windows%20XP%20Visual%20Guidelines%20%282001%29/philosophy.htm
+## Visual identity
+- Burgundy: #6D001A.
+- Near-black: #0B0B0C.
+- White: #FFFFFF.
+- Soft neutral surfaces and thin borders.
+- Use the custom BB20 mark and logo in /public.
+- Use a system font stack. Avoid external font requests.
+- Use clear text sizes and spacing. Prevent overlap and clipping.
 
 ## Layout
-1. Compact site header with BB20 Viewer identity and one source link.
-2. Small article tabs: Article and About.
-3. Left navigation sidebar: Latest episode, Episode details, How it works and episode guide.
-4. Main article: Bigg Boss 20, short introduction, latest episode panel, source line and three-step explanation.
-5. Right infobox: show, season, episode, date and timezone.
-6. Compact footer.
+- Full-width responsive shell with centred content on large screens.
+- Compact brand header with season and theme controls.
+- Large page heading.
+- One premium episode card with a burgundy feature panel and readable episode information.
+- A compact three-step explanation.
+- Footer with episode source, Instagram @arptshrma1 and GitHub kaxokaze.
+- No horizontal scroll. Fit common desktop viewports. Mobile may scroll vertically when needed.
 
-On mobile, put the navigation links above the article and move the infobox below it. No horizontal scroll.
+## Theme
+- Light and dark modes.
+- System mode is the default and follows prefers-color-scheme.
+- Store explicit user choices in localStorage.
+- Provide Auto / Light / Dark controls.
+- Update theme-color metadata when the resolved theme changes.
+- Respect reduced-motion preferences.
 
-## Palette
-- Page: #F6F8FA
-- Paper: #FFFFFF
-- XP blue: #1769C2
-- Active pale blue: #E6F0FA
-- XP border blue: #A7C8E8
-- Text: #202122
-- Muted text: #54595D
-- Neutral border: #C8CCD1
-- Silver surface: #F1F3F5
-- Status green: #2F7D32
+## Motion and loading
+- Use the user-requested iOS-style LottieFiles spinner.
+- Animation: https://lottiefiles.com/free-animation/ios-style-loading-spinner-kEXKD4ShHS
+- Asset: https://assets-v2.lottiefiles.com/a/03cdc6e0-118b-11ee-bf08-07d88a941cbd/pGp5mr9M5I.lottie
+- Player: @lottiefiles/dotlottie-wc web component.
+- Reuse the animation for schedule loading, refresh, Watch verification and link feedback.
+- Keep a CSS spinner fallback if the player or asset does not load.
+- Add subtle reveal, hover, pressed and theme transition effects. Avoid excessive motion.
 
-## Typography
-- Arial / Helvetica for compact old-web readability.
-- Georgia for article titles and section headings.
-- Body text 12–14px with line-height 1.5–1.75.
-- Do not use display fonts or oversized marketing typography.
+## Functional rules — preserve
+- GET /api/status selects the episode using the date in Asia/Kolkata.
+- Page load does not check PlayDrive or redirect.
+- POST /api/watch checks the exact scheduled episode only after Watch is selected.
+- Redirect only when PlayDrive confirms the same episode number.
+- Do not redirect if the destination has another episode or cannot be confirmed.
+- No player, iframe or media extraction.
+- Refresh updates the schedule without checking PlayDrive.
 
-## Functional requirements
-- GET /api/status selects the scheduled episode for the current date in Asia/Kolkata.
-- POST /api/watch checks PlayDrive only after the user selects the primary action.
-- Redirect only when the destination confirms the same episode.
-- If the destination points to an older episode or cannot be confirmed, keep the visitor on BB20 Viewer and show the unavailable status.
-- No automatic redirect, video player, iframe or media extraction.
-- Refresh button reloads the schedule.
+## Quality
+- Semantic headings and landmarks.
+- Keyboard-visible focus.
+- Real disabled states and accessible labels.
+- aria-live for schedule and verification status.
+- No horizontal overflow at 320px and above.
+- Wrap long status text.
+- Respect prefers-reduced-motion.
 
 ## Avoid
-- Fake Windows desktop, Start menu, taskbar, wallpaper or window chrome.
-- Full-screen desktop simulators.
-- Giant decorative episode typography.
-- Generic SaaS cards and marketing landing-page blocks.
-- Heavy gradients or glassmorphism.
-- Too many controls or decorative icons.
+- Fake operating system or Windows desktop.
+- Wiki sidebar, article tabs or browser chrome.
+- Tiny text, clipped copy or overlapping elements.
+- Generic filler sections and excessive cards.

@@ -1,81 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1765B8"/>
-      <stop offset=".55" stop-color="#398BD7"/>
-      <stop offset="1" stop-color="#103E82"/>
-    </linearGradient>
-    <linearGradient id="titlebar" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#62B5FF"/>
-      <stop offset=".45" stop-color="#1674D2"/>
-      <stop offset="1" stop-color="#0753B7"/>
-    </linearGradient>
-    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#FAFAF6"/>
-      <stop offset="1" stop-color="#D7D7CD"/>
-    </linearGradient>
-    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F4F5F7"/>
-    </linearGradient>
-    <linearGradient id="burgundy" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#8D1735"/>
-      <stop offset="1" stop-color="#5B0018"/>
-    </linearGradient>
-    <filter id="shadow" x="35" y="8" width="1130" height="344" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="13"/>
-    </filter>
-  </defs>
-
-  <rect width="1200" height="360" rx="22" fill="url(#sky)"/>
-  <circle cx="1050" cy="58" r="145" fill="#FFFFFF" fill-opacity=".06"/>
-  <circle cx="1050" cy="58" r="98" stroke="#FFFFFF" stroke-opacity=".09"/>
-  <path d="M0 286C167 236 300 284 444 265C607 244 745 294 886 265C1010 239 1116 245 1200 218V360H0V286Z" fill="#0B3470" fill-opacity=".22"/>
-  <path d="M0 310C186 270 304 318 470 295C654 270 798 324 962 293C1065 273 1139 286 1200 270V360H0V310Z" fill="#FFFFFF" fill-opacity=".045"/>
-
-  <rect x="78" y="38" width="1044" height="292" rx="13" fill="#001B43" fill-opacity=".36" filter="url(#shadow)"/>
-  <rect x="76" y="29" width="1048" height="300" rx="12" fill="url(#chrome)" stroke="#FFFFFF" stroke-opacity=".8"/>
-  <rect x="81" y="34" width="1038" height="290" rx="9" fill="#F5F5F0"/>
-
-  <path d="M90 34H1110C1115 34 1119 38 1119 43V78H81V43C81 38 85 34 90 34Z" fill="url(#titlebar)"/>
-  <path d="M90 34H1110C1115 34 1119 38 1119 43V50H81V43C81 38 85 34 90 34Z" fill="#FFFFFF" fill-opacity=".14"/>
-
-  <rect x="96" y="44" width="24" height="24" rx="5" fill="#F8F8F8" fill-opacity=".96"/>
-  <rect x="101" y="49" width="14" height="14" rx="2" fill="#6D001A"/>
-  <path d="M104 58V53H112V58" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M104 59H112" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
-  <text x="130" y="61" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700">BB20 Viewer</text>
-
-  <rect x="1038" y="43" width="23" height="23" rx="4" fill="#78BDF6" stroke="#EAF5FF" stroke-width="1"/>
-  <path d="M1044 59H1055" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1066" y="43" width="23" height="23" rx="4" fill="#78BDF6" stroke="#EAF5FF" stroke-width="1"/>
-  <rect x="1072" y="49" width="11" height="10" rx="1" stroke="#FFFFFF" stroke-width="1.5"/>
-  <rect x="1094" y="43" width="23" height="23" rx="4" fill="#D94B54" stroke="#FFD9D9" stroke-width="1"/>
-  <path d="M1101 50L1110 59M1110 50L1101 59" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-
-  <rect x="81" y="78" width="1038" height="35" fill="#F3F3ED"/>
-  <path d="M81 112.5H1119" stroke="#C9C9C0"/>
-  <text x="101" y="101" fill="#565B62" font-family="Arial, Helvetica, sans-serif" font-size="13">File</text>
-  <text x="138" y="101" fill="#565B62" font-family="Arial, Helvetica, sans-serif" font-size="13">View</text>
-  <text x="178" y="101" fill="#565B62" font-family="Arial, Helvetica, sans-serif" font-size="13">Help</text>
-
-  <rect x="101" y="132" width="998" height="174" rx="6" fill="url(#screen)" stroke="#D8D9D7"/>
-  <rect x="101" y="132" width="7" height="174" rx="3.5" fill="#6D001A"/>
-
-  <text x="137" y="169" fill="#6D001A" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5">BIGG BOSS  ·  SEASON 20</text>
-  <text x="134" y="220" fill="#17191D" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.5">The right episode.</text>
-  <text x="138" y="250" fill="#626873" font-family="Arial, Helvetica, sans-serif" font-size="17">Today's schedule, checked before you watch.</text>
-
-  <rect x="817" y="162" width="240" height="94" rx="8" fill="#F0F2F5" stroke="#D7DCE3"/>
-  <rect x="833" y="178" width="46" height="46" rx="7" fill="url(#burgundy)"/>
-  <text x="856" y="208" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="800" text-anchor="middle">20</text>
-  <text x="893" y="191" fill="#68717B" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">EPISODE GUIDE</text>
-  <text x="893" y="214" fill="#20252D" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Season 20</text>
-  <text x="893" y="233" fill="#68717B" font-family="Arial, Helvetica, sans-serif" font-size="11">India · IST</text>
-
-  <rect x="81" y="312" width="1038" height="12" fill="#E7E7DF"/>
-  <path d="M81 312.5H1119" stroke="#C7C7BE"/>
-  <circle cx="95" cy="318" r="2.5" fill="#1B8A3C"/>
-  <text x="105" y="322" fill="#5E625E" font-family="Arial, Helvetica, sans-serif" font-size="9">Ready</text>
-  <text x="1104" y="322" fill="#666A65" font-family="Arial, Helvetica, sans-serif" font-size="9" text-anchor="end">BB20</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" fill="none">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#7D0B2B"/><stop offset=".55" stop-color="#6D001A"/><stop offset="1" stop-color="#31000E"/></linearGradient></defs>
+<rect width="1200" height="340" rx="24" fill="url(#bg)"/><g opacity=".13" stroke="#FFF"><circle cx="1080" cy="290" r="260"/><circle cx="1080" cy="290" r="205"/><circle cx="1080" cy="290" r="150"/></g>
+<rect x="72" y="75" width="74" height="74" rx="21" fill="#FFF" fill-opacity=".14" stroke="#FFF" stroke-opacity=".25"/>
+<path d="M90 93h39M90 93v40M90 93h23c9 0 14 5 14 12s-5 12-14 12H90m0 0h25c9 0 14 5 14 12s-5 14-14 14H90" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="131" cy="133" r="6" fill="#F2B5C3"/>
+<text x="72" y="225" fill="#FFF" font-family="Arial,Helvetica,sans-serif" font-size="64" font-weight="800" letter-spacing="-3">BB20 Viewer</text>
+<text x="75" y="272" fill="#F5DCE4" font-family="Arial,Helvetica,sans-serif" font-size="20">Today's episode. Verified before it opens.</text>
+<text x="920" y="286" fill="#FFF" fill-opacity=".7" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="2">BB20.ONRENDER.COM</text>
 </svg>

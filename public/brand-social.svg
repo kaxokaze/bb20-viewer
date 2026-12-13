@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse"><stop stop-color="#7D0B2B"/><stop offset=".52" stop-color="#6D001A"/><stop offset="1" stop-color="#26000B"/></linearGradient><radialGradient id="light" cx="0" cy="0" r="1" gradientTransform="matrix(750 560 -430 576 220 10)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF" stop-opacity=".14"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" rx="34" fill="url(#bg)"/><rect width="1200" height="630" rx="34" fill="url(#light)"/>
+<g opacity=".15" stroke="#FFF"><circle cx="1030" cy="520" r="300"/><circle cx="1030" cy="520" r="245"/><circle cx="1030" cy="520" r="190"/></g>
+<rect x="94" y="105" width="90" height="90" rx="25" fill="#FFF" fill-opacity=".13" stroke="#FFF" stroke-opacity=".25"/>
+<path d="M116 126h46M116 126v48M116 126h27c10 0 16 6 16 14s-6 14-16 14h-27m0 0h29c10 0 16 6 16 14s-6 16-16 16h-29" stroke="#FFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="164" cy="177" r="7" fill="#F2B5C3"/>
+<text x="94" y="298" fill="#F7DDE4" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="5">BIGG BOSS · SEASON 20</text>
+<text x="90" y="393" fill="#FFF" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4">BB20 Viewer</text>
+<text x="95" y="451" fill="#F4DCE3" font-family="Arial,Helvetica,sans-serif" font-size="25">Today's episode. Verified before it opens.</text>
+<path d="M95 510h210" stroke="#F2B5C3" stroke-width="3" stroke-linecap="round"/>
+<text x="95" y="557" fill="#FFF" fill-opacity=".7" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="3">BB20.ONRENDER.COM</text>
+</svg>
