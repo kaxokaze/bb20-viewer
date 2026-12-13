@@ -9,3 +9,10 @@
   <sub>Unofficial fan project · India Standard Time</sub>
 
 </div>
+
+
+## Visual design
+
+The website combines the information layout of early Wikipedia with restrained Windows XP-era blue and silver details. It uses a left navigation column, article tabs, a central episode entry, a compact infobox, blue links, thin borders and a small glossy blue action button.
+
+It is a normal responsive website. It does not simulate a desktop or operating system.

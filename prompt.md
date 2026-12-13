@@ -1,107 +1,80 @@
-# BB20 Viewer — Windows XP Inspired Premium UI Brief
+# BB20 Viewer — XP + Old Wikipedia Hybrid Brief
 
-## 1. Field-first declaration
-- Field: television and entertainment episode discovery.
-- Product: one focused Bigg Boss Season 20 episode selector and verified redirect.
-- Audience: viewers who want the scheduled episode without an incorrect episode link.
-- The interface should feel playful and nostalgic, but its main task must remain obvious.
+## Product
+- A one-purpose episode index for Bigg Boss Season 20.
+- The main task: read the scheduled episode, then manually verify and open that exact episode.
+- The site must stay a normal responsive website.
 
-## 2. Visual subject and scene match
-- Literal subject: a compact desktop operating environment with one application window for an episode center.
-- No unrelated Spline scene is needed. A literal Windows XP-like desktop is the subject itself.
-- Create the wallpaper with CSS layers: blue sky, soft clouds, and green rolling hills. Do not copy the original Windows XP Bliss image.
-- Build the application window, Start menu, title bar and taskbar with CSS. The controls are functional React elements.
+## Design idea
+**Old Wikipedia information architecture + subtle Windows XP visual cues.**
 
-## 3. Previous scenes used
-- No Spline scenes have been used in this session.
-- No external 3D scene is embedded in the site.
+Do not recreate a Windows desktop. Do not simulate an operating system.
 
-## 4. Structural DNA
-- Chosen concept: **Product UI Slate**, expressed as a compact desktop shell.
-- One main application window sits above a desktop wallpaper and taskbar.
-- Do not turn the page into a large fake desktop with many irrelevant icons or apps.
-- The app window is the focus. The Start menu and taskbar are supporting navigation.
+## Wikipedia / early web cues
+- White page canvas and light grey surrounding surface.
+- Narrow, persistent left navigation column on desktop.
+- Plain page title and readable article-like content.
+- Small horizontal page tabs.
+- Blue text links with familiar hover and visited/focus behavior.
+- Thin grey rules and simple metadata tables.
+- Compact text with clear heading hierarchy.
+- One main article column and a small right infobox.
 
-## 5. Design reference pull
-- **Holger Kleine — Windows XP Simulation**: use the clear desktop / taskbar / Start menu metaphor, but keep only one useful app. https://www.holgerkleine.com/fun/xp/index.html
-- **XP.css**: use the classic title-bar, button, window and status-bar visual language. Do not copy its component styling without adapting it to a modern responsive layout. https://botoxparty.github.io/ XP.css
-- **MitchIvin XP**: use an app-window experience with recognizable XP-era system details and a small number of meaningful launch actions. https://mitchivin.com/
-- **Astro Windows XP theme**: use desktop icons, a Start menu and a taskbar as a cohesive shell, not as decorative isolated parts. https://astro.build/themes/details/windows-xp/
-- **Microsoft Windows 11 design principles**: retain clear hierarchy, calm layout, useful layering, legible type and motion that responds to the user. https://learn.microsoft.com/en-us/windows/apps/design/design-principles
-- The result blends XP Luna visual cues with current responsive and accessible interaction patterns. It does not copy any reference site's full layout.
+Historical grounding:
+- MediaWiki's MonoBook skin appeared in 2004 and retained a sidebar, with page tabs as part of its navigation pattern: https://www.mediawiki.org/wiki/Reading/Web/Desktop_Improvements/Repository/A_History_of_Wiki_Skins
+- Historical 2005 Wikipedia examples show the left navigation, article tabs, white page, blue links and thin borders: https://www.versionmuseum.com/history-of/wikipedia-website and https://commons.wikimedia.org/wiki/File:Wikipedia_frontpage_in_Monobook_rendered_by_Internet_Explorer_6.png
 
-## 6. Palette
-- Desktop sky: `#4FA8E8`.
-- Desktop cloud: `#F5FBFF`.
-- Hill green: `#328B38`.
-- XP title blue: `#1769D2`.
-- Deep title edge: `#064CB6`.
-- Start green: `#39A82A`.
-- XP silver: `#ECE9D8`.
-- Clean app surface: `#F7F8FB`.
-- Body text: `#182638`.
+## Windows XP cues — use lightly
+- XP blue as the small top accent and primary action colour.
+- Pale blue active tabs and selected navigation state.
+- A subtle silver/blue toolbar surface.
+- A compact glossy highlight on the main button.
+- Small tactile borders and restrained shadows.
+- Do not use XP wallpaper, Start menu, desktop icons, taskbar, window controls or a fake application window.
 
-## 7. Font system
-- Primary UI: Tahoma, Segoe UI, Arial fallback.
-- Use small labels only when they add useful metadata.
-- Keep normal copy at a readable 11–14px scale for the desktop-style app. Increase touch targets on mobile.
-- Do not use Instrument Serif or monospaced display type in this direction.
+Historical grounding:
+- Microsoft's XP visual design guidelines describe simplicity, clear hierarchy, vivid blue accents and subtle tactile gradients: https://aresluna.org/ui-style-guides/Windows/Windows%20XP%20Visual%20Guidelines%20%282001%29/philosophy.htm
 
-## 8. Navigation pattern
-- Bottom-fixed XP taskbar.
-- Green Start control opens a functional menu.
-- One desktop shortcut opens or restores BB20 Viewer.
-- The taskbar app button restores the app window after minimize or close.
-- Window controls perform minimize, maximize / restore and close actions.
+## Layout
+1. Compact site header with BB20 Viewer identity and one source link.
+2. Small article tabs: Article and About.
+3. Left navigation sidebar: Latest episode, Episode details, How it works and episode guide.
+4. Main article: Bigg Boss 20, short introduction, latest episode panel, source line and three-step explanation.
+5. Right infobox: show, season, episode, date and timezone.
+6. Compact footer.
 
-## 9. Brand voice
-- Friendly, direct and clear.
-- Use familiar desktop language, but do not use fake system errors or fake connection states.
-- Do not claim that an episode is available until the exact destination has been checked.
-- Do not use long marketing copy.
+On mobile, put the navigation links above the article and move the infobox below it. No horizontal scroll.
 
-## 10. Structure
-1. **Desktop wallpaper** — CSS sky, soft clouds and rolling hills. One shortcut sits in the upper-left corner.
-2. **BB20 Viewer window** — blue XP-style title bar, working window controls, clean toolbar and silver frame.
-3. **Task pane** — show identity, short instructions, schedule refresh and episode-guide link.
-4. **Episode workspace** — large episode number, date, clear schedule state, Watch button and manual refresh.
-5. **Window status bar** — schedule state, schedule source and season.
-6. **Taskbar** — green Start button, running app button, clock and IST label.
-7. **Start menu** — open app, refresh schedule, episode guide and current scheduled episode summary.
+## Palette
+- Page: #F6F8FA
+- Paper: #FFFFFF
+- XP blue: #1769C2
+- Active pale blue: #E6F0FA
+- XP border blue: #A7C8E8
+- Text: #202122
+- Muted text: #54595D
+- Neutral border: #C8CCD1
+- Silver surface: #F1F3F5
+- Status green: #2F7D32
 
-## 11. Copy hooks
-- Window title: “BB20 Viewer”.
-- Main heading: “Latest episode”.
-- Supporting line: “Find the latest scheduled episode and open the correct one.”
-- Primary action: “Watch episode EP###”.
-- Safety line: “No auto-redirect · Opens only after you click Watch.”
+## Typography
+- Arial / Helvetica for compact old-web readability.
+- Georgia for article titles and section headings.
+- Body text 12–14px with line-height 1.5–1.75.
+- Do not use display fonts or oversized marketing typography.
 
-## 12. Technical hooks
-- `GET /api/status` selects the episode from the India schedule.
-- `POST /api/watch` checks the exact PlayDrive episode.
-- Redirect only when the exact scheduled episode is confirmed.
-- Opening the website must never redirect automatically.
-- Keep the schedule / upload logic unchanged.
-- No player, iframe, media extraction or hosting.
+## Functional requirements
+- GET /api/status selects the scheduled episode for the current date in Asia/Kolkata.
+- POST /api/watch checks PlayDrive only after the user selects the primary action.
+- Redirect only when the destination confirms the same episode.
+- If the destination points to an older episode or cannot be confirmed, keep the visitor on BB20 Viewer and show the unavailable status.
+- No automatic redirect, video player, iframe or media extraction.
+- Refresh button reloads the schedule.
 
-## 13. Motion choreography
-- Window: a short scale-and-position reveal on first open.
-- Start menu: a short upward reveal from the taskbar.
-- Controls: quick visual feedback for hover, press and focus.
-- Disable motion when the user requests reduced motion.
-
-## 14. Critical rules / banned moves
-- Do not copy the original Windows XP Bliss wallpaper.
-- Do not create extra fake applications, folders, files or decorative desktop icons.
-- Do not use a cluttered full-screen desktop that makes the episode action hard to find.
-- Keep the window controls functional.
-- Keep the Start menu actions functional.
-- Do not use the previous black / burgundy editorial theme.
-- Do not change the India schedule or episode verification behaviour.
-
-## 15. Render verification checkpoint
-- Desktop capture: 1440×900. Check that the app window is centered, the title bar and controls are visible, and the taskbar does not cover the content.
-- Mobile capture: 390×844. Check that the task pane, episode number, Watch action and taskbar fit without horizontal scrolling.
-- Interaction: test Start menu, open shortcut, minimize, maximize / restore, close and restore from the taskbar.
-- Function: page load calls only `/api/status`; Watch click calls `/api/watch`; wrong-episode verification must not redirect.
-- Accessibility: test keyboard focus, Escape to close Start menu, readable contrast and reduced-motion behavior.
+## Avoid
+- Fake Windows desktop, Start menu, taskbar, wallpaper or window chrome.
+- Full-screen desktop simulators.
+- Giant decorative episode typography.
+- Generic SaaS cards and marketing landing-page blocks.
+- Heavy gradients or glassmorphism.
+- Too many controls or decorative icons.
