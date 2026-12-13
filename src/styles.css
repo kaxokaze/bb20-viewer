@@ -1,17 +1,31 @@
 :root {
-  color-scheme: light;
-  --page: #fbfaf8;
-  --surface: #ffffff;
-  --ink: #211d1e;
-  --muted: #777072;
-  --muted-soft: #999294;
-  --line: #e9e4e1;
-  --accent: #6d001a;
-  --accent-hover: #520014;
-  --accent-wash: #f7eff1;
+  color-scheme: light dark;
+  --page: light-dark(#fbfaf8, #151316);
+  --surface: light-dark(#ffffff, #1e1a1e);
+  --ink: light-dark(#211d1e, #f3edf0);
+  --muted: light-dark(#777072, #b6aeb2);
+  --muted-soft: light-dark(#999294, #928890);
+  --line: light-dark(#e9e4e1, #393137);
+  --accent: light-dark(#6d001a, #e3a0b1);
+  --accent-hover: light-dark(#520014, #f0b5c3);
+  --accent-solid: light-dark(#6d001a, #8f2946);
+  --accent-solid-hover: light-dark(#520014, #a33b58);
+  --accent-wash: light-dark(#f7eff1, #33232a);
+  --row-hover: light-dark(rgba(109, 0, 26, 0.025), rgba(227, 160, 177, 0.06));
+  --status-ok: light-dark(#63836a, #87b994);
+  --status-error: light-dark(#a32a3b, #f09aa7);
+  accent-color: light-dark(#6d001a, #d38ca0);
+  scrollbar-color: light-dark(#c9c0c1, #665a62) light-dark(#f2efed, #211d21);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 * {
   box-sizing: border-box;
 }
@@ -41,6 +55,7 @@ input,
 a {
   font: inherit;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {
@@ -81,6 +96,47 @@ a {
 .site-header {
   flex: none;
   border-bottom: 1px solid var(--line);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.theme-toggle {
+  min-width: 76px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .header-inner,
@@ -117,7 +173,7 @@ a {
 }
 
 .archive-nav {
-  min-height: 42px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -230,10 +286,10 @@ a {
   justify-content: space-between;
   gap: 16px;
   padding: 0 17px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-solid);
   border-radius: 3px;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-solid);
   cursor: pointer;
   font-size: 12px;
   font-weight: 650;
@@ -241,8 +297,8 @@ a {
 }
 
 .watch-button:hover:not(:disabled) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
+  border-color: var(--accent-solid-hover);
+  background: var(--accent-solid-hover);
 }
 
 .watch-button:disabled {
@@ -312,11 +368,11 @@ a {
 }
 
 .status-dot.is-ready {
-  background: #63836a;
+  background: var(--status-ok);
 }
 
 .status-dot.is-error {
-  background: #a32a3b;
+  background: var(--status-error);
 }
 
 .error-note {
@@ -396,6 +452,10 @@ a {
   border-top: 1px solid var(--line);
 }
 
+.archive-content[hidden] {
+  display: none;
+}
+
 .archive-tools {
   min-height: 64px;
   display: flex;
@@ -426,7 +486,7 @@ a {
 .archive-search input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   outline: 0;
@@ -480,7 +540,7 @@ a {
 
 .episode-row:hover {
   color: var(--accent);
-  background: rgba(109, 0, 26, 0.025);
+  background: var(--row-hover);
 }
 
 .episode-row.is-selected {
@@ -607,6 +667,15 @@ input:focus-visible {
     width: calc(100% - 40px);
   }
 
+  .header-actions {
+    gap: 9px;
+  }
+
+  .theme-toggle {
+    min-width: 68px;
+    padding: 0 10px;
+  }
+
   .main-content {
     padding-top: 58px;
     padding-bottom: 68px;
@@ -654,6 +723,22 @@ input:focus-visible {
     min-height: 66px;
   }
 
+  .header-actions {
+    gap: 6px;
+  }
+
+  .theme-toggle {
+    min-width: 62px;
+    min-height: 44px;
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .theme-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .main-content {
     padding-top: 46px;
     padding-bottom: 54px;
@@ -699,6 +784,7 @@ input:focus-visible {
   }
 
   .footer-inner {
+    padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px));
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
