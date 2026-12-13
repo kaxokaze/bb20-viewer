@@ -3,8 +3,6 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 export const TIME_ZONE = "Asia/Kolkata";
-export const SWITCH_HOUR = 22;
-export const SWITCH_MINUTE = 45;
 export const SEASON_NUMBER = 20;
 export const EPISODE_GUIDE_URL = "https://www.thetvdb.com/series/bigg-boss/seasons/official/20";
 export const PLAYDRIVE_PREFIX = "https://playdrive.vip/e/AQATj7UAAr667g/s-20/ep-";
@@ -17,20 +15,9 @@ const FETCH_TIMEOUT_MS = 9000;
 function timeZoneParts(date) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: TIME_ZONE,
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(date);
   return Object.fromEntries(parts.map(part => [part.type, part.value]));
-}
-
-function shiftDate(isoDate, days) {
-  const parts = isoDate.split("-").map(Number);
-  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
-  return [
-    date.getUTCFullYear(),
-    String(date.getUTCMonth() + 1).padStart(2, "0"),
-    String(date.getUTCDate()).padStart(2, "0")
-  ].join("-");
 }
 
 export function getTargetAirDate(now = new Date()) {
@@ -38,9 +25,7 @@ export function getTargetAirDate(now = new Date()) {
     throw new TypeError("now must be a valid Date");
   }
   const part = timeZoneParts(now);
-  const today = part.year + "-" + part.month + "-" + part.day;
-  const minutes = Number(part.hour) * 60 + Number(part.minute);
-  return minutes < SWITCH_HOUR * 60 + SWITCH_MINUTE ? shiftDate(today, -1) : today;
+  return part.year + "-" + part.month + "-" + part.day;
 }
 
 function decodeHtml(value) {
