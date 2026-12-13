@@ -308,6 +308,10 @@ a {
   height: 6px;
   flex: none;
   border-radius: 50%;
+  background: var(--muted-soft);
+}
+
+.status-dot.is-ready {
   background: #63836a;
 }
 
