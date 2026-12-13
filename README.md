@@ -63,3 +63,15 @@ The layout is responsive and uses native HTML, CSS, and JavaScript. It has no fr
 - White: `#FFFFFF`
 
 The layout uses a black editorial panel, a burgundy season strip, and a white episode panel. The exact-episode Watch verification remains in place.
+
+
+## Frontend
+
+The interface is built with React and Vite. The Node.js server serves the production bundle from `dist/` and keeps the schedule and exact-episode verification APIs.
+
+- `src/App.jsx` contains the episode interface and user actions.
+- `src/styles.css` contains the Broadcast Slate visual system.
+- `src/main.jsx` mounts the React application.
+- `prompt.md` records the design brief and reference pull.
+
+The page keeps the black, burgundy (`#6D001A`), and white brand palette. It checks the exact PlayDrive episode only when the user presses the Watch button.

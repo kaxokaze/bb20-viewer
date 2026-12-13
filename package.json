@@ -1,12 +1,25 @@
 {
   "name": "bb20-viewer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "A verified redirect page for the latest Bigg Boss Season 20 episode.",
-  "engines": { "node": ">=20" },
+  "description": "A precise episode selector and verified redirect for Bigg Boss Season 20.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
     "start": "node server.js",
+    "pretest": "npm run build",
     "test": "node --test"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2"
   }
 }

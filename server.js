@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { extname, resolve, sep } from "node:path";
 
 export const TIME_ZONE = "Asia/Kolkata";
 export const SEASON_NUMBER = 20;
@@ -308,13 +309,28 @@ export function createStatusService({
   return { getStatus, verifyCurrentEpisode };
 }
 
-const PUBLIC_ROOT = new URL("./public/", import.meta.url);
+const DIST_ROOT = fileURLToPath(new URL("./dist/", import.meta.url));
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2"
+};
 const securityHeaders = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "DENY",
-  "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
+  "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
 };
 
 function send(res, code, type, body, extra = {}) {
@@ -369,21 +385,6 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
       return send(res, 200, "application/json; charset=utf-8", JSON.stringify({ status: "ok" }));
     }
 
-    if (url.pathname === "/" || url.pathname === "/favicon.svg") {
-      try {
-        const name = url.pathname === "/" ? "index.html" : "favicon.svg";
-        const file = await readFile(new URL(name, PUBLIC_ROOT));
-        return send(
-          res,
-          200,
-          name.endsWith(".svg") ? "image/svg+xml" : "text/html; charset=utf-8",
-          file
-        );
-      } catch {
-        return send(res, 404, "text/plain; charset=utf-8", "Not found");
-      }
-    }
-
     if (url.pathname === "/api/status") {
       try {
         return send(
@@ -431,6 +432,24 @@ export function createAppServer({ statusService = createStatusService() } = {}) 
           unavailablePage(null, "We could not verify the episode right now. Please try again.")
         );
       }
+    }
+
+
+    try {
+      const requestedPath = decodeURIComponent(url.pathname);
+      const relativePath = requestedPath === "/" ? "index.html" : requestedPath.replace(/^\\/+/, "");
+      const filePath = resolve(DIST_ROOT, relativePath);
+      if (filePath !== DIST_ROOT && !filePath.startsWith(DIST_ROOT + sep)) {
+        return send(res, 404, "text/plain; charset=utf-8", "Not found");
+      }
+      const file = await readFile(filePath);
+      const contentType = MIME_TYPES[extname(filePath).toLowerCase()] || "application/octet-stream";
+      const cacheControl = relativePath === "index.html"
+        ? "no-cache"
+        : "public, max-age=31536000, immutable";
+      return send(res, 200, contentType, file, { "cache-control": cacheControl });
+    } catch {
+      return send(res, 404, "text/plain; charset=utf-8", "Not found");
     }
 
     return send(res, 404, "text/plain; charset=utf-8", "Not found");

@@ -164,7 +164,7 @@ test("health endpoint returns HTTP 200", async () => {
   });
 });
 
-test("loading the home page does not call availability or redirect", async () => {
+test("loading the home page serves the React app without checking or redirecting", async () => {
   let checks = 0;
   await withServer({
     getStatus: async () => ({ state: "ready" }),
@@ -173,14 +173,15 @@ test("loading the home page does not call availability or redirect", async () =>
     const result = await fetch(base + "/");
     const html = await result.text();
     assert.equal(result.status, 200);
-    assert.match(html, /CHECK &amp; WATCH EP|CHECK & WATCH EP|WATCH EPISODE/);
-    assert.match(html, /#000000/);
-    assert.match(html, /#6D001A/);
-    assert.match(html, /#FFFFFF/);
-    assert.match(html, /vertical-label/);
-    assert.match(html, /checkStatus\(\)/);
-    assert.match(html, /fetch\("\/api\/watch"/);
-    assert.doesNotMatch(html, /window\.location\.assign\("\/go"/);
+    assert.match(html, /id="root"/);
+    const script = html.match(/src="([^"]+\\.js)"/);
+    assert.ok(script, "the built React bundle must be linked");
+    const bundleResponse = await fetch(base + script[1]);
+    assert.equal(bundleResponse.status, 200);
+    const bundle = await bundleResponse.text();
+    assert.match(bundle, /\\/api\\/watch/);
+    assert.match(bundle, /CHECK & WATCH EP|VERIFYING EP|WATCH EPISODE/);
+    assert.doesNotMatch(bundle, /window\\.location\\.assign\\("\/go"/);
     assert.equal(checks, 0);
   });
 });
