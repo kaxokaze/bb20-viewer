@@ -1,9 +1,11 @@
-# BB20 Viewer
+<div align="center">
 
-**The right episode. Every time.**
+  <img src="https://raw.githubusercontent.com/kaxokaze/bb20-viewer/main/public/readme-banner.svg" width="100%" alt="BB20 Viewer — a Windows XP-inspired episode guide window" />
 
-A simple way to find and verify today's *Bigg Boss 20* episode.
+  <p><strong>Today's Bigg Boss 20 episode, verified before it opens.</strong></p>
 
-[Visit the viewer ↗](https://bb20.onrender.com)
+  <p><a href="https://bb20.onrender.com"><strong>Open BB20 Viewer ↗</strong></a></p>
 
-<sub>React · Vite · Node.js</sub>
+  <sub>Unofficial fan project · India Standard Time</sub>
+
+</div>
